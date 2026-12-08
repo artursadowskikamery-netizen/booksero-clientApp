@@ -10,6 +10,8 @@
 // traci połączenie. Objaw: w aplikacji „Brak połączenia z Booktago", w logach
 // [booksero] fetch failed. Naprawa: zaktualizować sekret BOOKSERO_API_BASE
 // (jeden wpis, bez wdrożenia kodu) i Republish.
+import { naglowkiZKontekstu } from "./adres-klientki";
+
 const BASE = process.env.BOOKSERO_API_BASE || "https://panel.booksero.com";
 // Jedna linia przy starcie: jaki adres API obowiązuje i skąd pochodzi.
 console.log(
@@ -40,6 +42,8 @@ async function bookseroFetch(
           ...(locale ? { "X-Locale": locale } : {}),
           ...(extraHeaders || {}),
           ...(init.headers || {}),
+          // Publikacja 207 (PLAN 1518): adres klientki + klucz BFF — oba albo żaden (server/adres-klientki.ts).
+          ...naglowkiZKontekstu(),
         },
       });
       break;

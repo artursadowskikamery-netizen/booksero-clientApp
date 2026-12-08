@@ -9,6 +9,21 @@ Data w formacie RRRR-MM-DD.
 
 ---
 
+## [1.0.55] — 2026-12-08 — adres IP klientki dla panelu (publikacja 207, PLAN 1518)
+
+- **Serwer aplikacji przekazuje panelowi adres IP klientki** w nagłówkach
+  `x-booktago-klientka-ip` i `x-booktago-bff-klucz` (wspólny sekret
+  `BFF_IP_SEKRET`) — przy KAŻDYM wywołaniu panelu (`server/booksero.ts`).
+  Bez tego panel widzi adres serwera aplikacji i limity „na adres” są jednym
+  kubłem dla wszystkich klientek.
+- Adres liczony jak w panelu po publikacji 200a: adres tuż przed adresem
+  frontowym hostingu (`server/adres-klientki.ts`). Włącza niesekretna zmienna
+  `ADRES_FRONTOWY_PROXY`; bez niej, bez wzorca w łańcuchu albo bez sekretu
+  (≥ 32 znaki) nagłówków nie ma — zachowanie jak dotąd.
+- Strona pomiaru `GET /api/diag/moj-adres` (JSON): łańcuch pośredników z rolami,
+  wykryty adres frontowy, adres klientki; sekret tylko jako tak/nie.
+- Testy: `npm test` (`server/adres-klientki.test.ts`, node:test przez tsx).
+
 ## [1.0.54] — 2026-11-20 — „Moje salony”: przejście do innego salonu bez wylogowania
 
 - **Przełącznik „Moje salony”.** Logo i nazwa salonu w nagłówku są teraz

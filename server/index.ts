@@ -3,11 +3,15 @@ import cookieParser from "cookie-parser";
 import { createServer } from "http";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
+import { srodekAdresuKlientki } from "./adres-klientki";
 
 const app = express();
 app.use(cookieParser());
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true }));
+// Publikacja 207 (PLAN 1518): adres klientki liczony raz na wejściu, czytany przy każdym wywołaniu panelu.
+// PO parserach treści: ich wywołania zwrotne (strumień żądania) mogłyby zgubić kontekst AsyncLocalStorage.
+app.use(srodekAdresuKlientki());
 
 const httpServer = createServer(app);
 

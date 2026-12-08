@@ -4,6 +4,7 @@ import { APP_VERSION } from "@shared/version";
 import { ASSET_LINKS } from "./assetlinks";
 import { APPLE_APP_SITE_ASSOCIATION } from "./apple-app-site-association";
 import { privacyPage } from "./privacy";
+import { raportAdresu } from "./adres-klientki";
 
 const enc = encodeURIComponent;
 const loc = (req: Request) => String(req.headers["x-locale"] || "pl").slice(0, 2);
@@ -16,6 +17,14 @@ export function registerRoutes(app: Express) {
   // Wersja WDROŻONEJ aplikacji — aplikacja porównuje ją z wersją, z którą
   // się załadowała (sprawdzanie aktualizacji w Profilu).
   app.get("/api/app-version", (_req, res) => res.json({ version: APP_VERSION }));
+
+  // Publikacja 207 (PLAN 1518): strona pomiaru adresu — łańcuch pośredników z rolami, wykryty adres frontowy i adres
+  // klientki (do ustawienia ADRES_FRONTOWY_PROXY i do kontroli po włączeniu). Tylko adresy z żądania osoby, która ją
+  // otwiera; sekret wyłącznie jako tak/nie.
+  app.get("/api/diag/moj-adres", (req, res) => {
+    res.set("Cache-Control", "no-store");
+    res.json(raportAdresu(req));
+  });
 
   // Digital Asset Links dla TWA (Google Play). Trasa jawna, bo express.static
   // blokuje ścieżki z kropką (.well-known). Treść w server/assetlinks.ts.
