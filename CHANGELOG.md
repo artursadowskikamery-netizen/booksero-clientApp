@@ -23,6 +23,10 @@ Data w formacie RRRR-MM-DD.
 - Strona pomiaru `GET /api/diag/moj-adres` (JSON): łańcuch pośredników z rolami,
   wykryty adres frontowy, adres klientki; sekret tylko jako tak/nie.
 - Testy: `npm test` (`server/adres-klientki.test.ts`, node:test przez tsx).
+- **Polityka prywatności (PL i EN, decyzja właściciela 8.12, O-1):** §2 nowy punkt
+  „Adres IP urządzenia”, §3 podstawa (art. 6 ust. 1 lit. f — ochrona przed
+  nadużyciami i wykazanie zgód), §5 okres (limity — najpóźniej ok. doby; przy
+  zmianie zgody — razem z historią zgód); „Ostatnia aktualizacja” 2026-12-08.
 
 ## [1.0.54] — 2026-11-20 — „Moje salony”: przejście do innego salonu bez wylogowania
 

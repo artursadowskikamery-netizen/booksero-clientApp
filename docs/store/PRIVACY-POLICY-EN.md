@@ -1,6 +1,6 @@
 # Booktago App Privacy Policy
 
-_Last updated: 2026-10-19_
+_Last updated: 2026-12-08_
 
 > WORKING NOTE (not shown on the page): English translation of
 > `POLITYKA-PRYWATNOSCI.md`, published at `https://booktago.app/privacy`
@@ -38,6 +38,9 @@ you may contact the salon or the e‑mail address above.
 - **Device token for push notifications** — if you agree to notifications
   (appointment reminders etc.).
 - **Basic technical data** — app language, installation information.
+- **Device IP address** — to protect against abuse (limits on SMS sign-in,
+  phone-number entry and booking attempts) and as evidence when you give or
+  withdraw a consent in the app.
 
 We do not collect location data, phone contacts or payment data in the app.
 
@@ -60,6 +63,8 @@ number belongs to you (SMS code).
 - Handling bookings and the client account — Art. 6(1)(b) GDPR
   (performance of a contract/service).
 - Signing in with an SMS code and account security — Art. 6(1)(b) and (f).
+- Protection against abuse (attempt limits per IP address) and demonstrating
+  consents (IP address recorded with a consent change) — Art. 6(1)(f) GDPR.
 - Push notifications — Art. 6(1)(a) (consent), which you can withdraw at
   any time in the app (Profile → Notifications).
 - Loyalty programme (points, codes, referrals) — Art. 6(1)(b) and (f).
@@ -78,7 +83,9 @@ marketing.
 
 We keep data for as long as you use the account and for the period required
 by law (including accounting rules). The notification token is deleted when
-you switch notifications off or sign out.
+you switch notifications off or sign out. The IP address used for attempt
+limits is deleted after about one day at the latest; an IP address recorded
+with a consent change is kept together with the consent history.
 
 ## 6. Your rights
 

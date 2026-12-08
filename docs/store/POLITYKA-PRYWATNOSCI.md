@@ -1,6 +1,6 @@
 # Polityka prywatności aplikacji Booktago
 
-_Ostatnia aktualizacja: 2026-10-19_
+_Ostatnia aktualizacja: 2026-12-08_
 
 > NOTATKA ROBOCZA (nie pojawia się na stronie): ten plik jest publikowany
 > automatycznie pod adresem `https://booktago.app/polityka-prywatnosci`
@@ -36,6 +36,9 @@ Twoich danych możesz zwrócić się do salonu albo na powyższy adres e‑mail.
 - **Token urządzenia do powiadomień push** — jeśli wyrazisz zgodę na
   powiadomienia (przypomnienia o wizytach itp.).
 - **Podstawowe dane techniczne** — język aplikacji, informacja o instalacji.
+- **Adres IP urządzenia** — do ochrony przed nadużyciami (limity prób
+  logowania kodem SMS, wejścia numerem telefonu i rezerwacji) oraz jako
+  dowód przy udzieleniu lub wycofaniu zgody w aplikacji.
 
 Nie zbieramy danych o lokalizacji, kontaktów z telefonu ani danych
 płatniczych w aplikacji.
@@ -59,6 +62,8 @@ należy do Ciebie (kod SMS).
 - Realizacja rezerwacji i obsługa konta klienta — art. 6 ust. 1 lit. b RODO
   (wykonanie umowy/usługi).
 - Logowanie kodem SMS i bezpieczeństwo konta — art. 6 ust. 1 lit. b i f.
+- Ochrona przed nadużyciami (limity prób z jednego adresu IP) i wykazanie
+  zgód (adres IP zapisany przy zmianie zgody) — art. 6 ust. 1 lit. f RODO.
 - Powiadomienia push — art. 6 ust. 1 lit. a (zgoda), którą można wycofać
   w każdej chwili w aplikacji (Profil → Powiadomienia).
 - Program bonusowy (punkty, kody, polecenia) — art. 6 ust. 1 lit. b i f.
@@ -77,7 +82,9 @@ marketingu podmiotów trzecich.
 
 Dane przechowujemy przez czas korzystania z konta oraz przez okres wymagany
 przepisami (m.in. rozliczeniowymi). Token powiadomień usuwamy po wyłączeniu
-powiadomień lub wylogowaniu.
+powiadomień lub wylogowaniu. Adres IP używany do limitów prób usuwamy
+najpóźniej po około dobie; adres IP zapisany przy zmianie zgody
+przechowujemy razem z historią zgód.
 
 ## 6. Twoje prawa
 
