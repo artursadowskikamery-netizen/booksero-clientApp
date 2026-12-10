@@ -10,11 +10,19 @@ func createWebView(container: UIView, WKSMH: WKScriptMessageHandler, WKND: WKNav
     let userContentController = WKUserContentController()
 
     userContentController.add(WKSMH, name: "print")
-    userContentController.add(WKSMH, name: "push-subscribe")
     userContentController.add(WKSMH, name: "push-permission-request")
     userContentController.add(WKSMH, name: "push-permission-state")
     userContentController.add(WKSMH, name: "push-token")
 
+    // Push przez Firebase (1.1.3): strona poznaje po tym znaczniku, że powłoka
+    // umie FCM — starsze powłoki go nie mają i zostają bez pushy.
+    if firebaseReady {
+        let shellInfo = WKUserScript(
+            source: "window.booktagoShell = Object.freeze({ fcm: true, version: \"" + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") + "\" });",
+            injectionTime: .atDocumentStart,
+            forMainFrameOnly: true)
+        userContentController.addUserScript(shellInfo)
+    }
     config.userContentController = userContentController
 
     config.limitsNavigationsToAppBoundDomains = true;

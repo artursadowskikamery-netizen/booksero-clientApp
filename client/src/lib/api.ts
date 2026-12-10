@@ -143,12 +143,11 @@ export const api = {
   pushEnable: () => req<{ ok?: boolean; enabled: boolean }>(`/api/client/push/enable`, { method: "POST" }),
   pushDisable: () =>
     req<{ ok?: boolean; enabled: boolean; invalidated?: number }>(`/api/client/push/disable`, { method: "POST" }),
-  pushSubscribe: (body: {
-    transport: "webpush";
-    endpoint: string;
-    keys: { p256dh: string; auth: string };
-    platform: "android" | "ios" | "web";
-  }) => req<{ ok?: boolean }>(`/api/client/push/subscribe`, { method: "POST", body: JSON.stringify(body) }),
+  // Web Push (przeglądarka, Android) albo FCM (powłoka iOS 1.1.3+, kontrakt
+  // panelu z publikacji 210 §3.2: token rejestracji FCM, bez kluczy).
+  pushSubscribe: (body:
+    | { transport: "webpush"; endpoint: string; keys: { p256dh: string; auth: string }; platform: "android" | "ios" | "web" }
+    | { transport: "fcm"; endpoint: string; platform: "ios" }) => req<{ ok?: boolean }>(`/api/client/push/subscribe`, { method: "POST", body: JSON.stringify(body) }),
   pushUnsubscribe: (endpoint: string) =>
     req<{ ok?: boolean }>(`/api/client/push/unsubscribe`, { method: "POST", body: JSON.stringify({ endpoint }) }),
   // `token`: sesja INNEJ firmy niż aktywna — zdarzenie instalacji stempluje

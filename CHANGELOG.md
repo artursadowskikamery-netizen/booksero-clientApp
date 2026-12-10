@@ -9,6 +9,33 @@ Data w formacie RRRR-MM-DD.
 
 ---
 
+## [1.0.56] — 2026-12-10 — push na iPhonie przez Firebase (powłoka iOS 1.1.3, publikacja 210)
+
+- **Strona aplikacji obsługuje push z powłoki iOS 1.1.3.** W WKWebView nie ma
+  Web Push, więc zgodę, token i wyświetlanie załatwia powłoka (Firebase Cloud
+  Messaging → APNs), a strona zgłasza token panelowi wg kontraktu publikacji
+  210 §3.2: `POST /api/client/push/subscribe` z `transport: "fcm"`,
+  `endpoint: <token FCM>`, `platform: "ios"`. Zgłoszenie przy włączeniu
+  powiadomień, przy każdym starcie po zalogowaniu i przy każdej wymianie
+  tokenu przez Firebase; przy wylogowaniu `unsubscribe` z tym tokenem.
+- Powłokę z FCM strona poznaje po `window.booktagoShell.fcm` (wstrzykuje go
+  powłoka 1.1.3, tylko z prawdziwym `GoogleService-Info.plist`). Starsza
+  powłoka (1.1.2) zostaje bez pushy i nie pokazuje już podpowiedzi „dodaj do
+  ekranu głównego” — w aplikacji ze sklepu nie miała sensu.
+
+## [iOS 1.1.3 (6)] — 2026-12-10 — powłoka iOS: Firebase Messaging
+
+- `FirebaseApp.configure()` tylko z prawdziwym `GoogleService-Info.plist`
+  (projekt booktago-beb5e); ze wzorem szablonu aplikacja działa jak 1.1.2.
+- Zgoda na powiadomienia na prośbę strony; po zgodzie rejestracja w APNs przy
+  każdym starcie; token FCM przekazywany stronie (`window.__booktagoFcmToken`
+  + zdarzenie `push-token`), bez wklejania surowego tekstu w skrypt.
+- Stuknięcie w powiadomienie otwiera `data.url`: ścieżka albo booktago.app /
+  app.booksero.com w aplikacji, strony publiczne panelu (panel.booktago.com,
+  panel.booksero.com) w Safari, inne domeny — nic.
+- Powiadomienie przy otwartej aplikacji pokazuje się jako baner.
+- Usunięte nieużywane resztki szablonu (tematy FCM, `gcmMessageIDKey`).
+
 ## [1.0.55] — 2026-12-08 — adres IP klientki dla panelu (publikacja 207, PLAN 1518)
 
 - **Serwer aplikacji przekazuje panelowi adres IP klientki** w nagłówkach

@@ -1,185 +1,116 @@
+import UIKit
+import UserNotifications
 import WebKit
 import FirebaseMessaging
 
-class SubscribeMessage {
-    var topic  = ""
-    var eventValue = ""
-    var unsubscribe = false
-    struct Keys {
-        static var TOPIC = "topic"
-        static var UNSUBSCRIBE = "unsubscribe"
-        static var EVENTVALUE = "eventValue"
-    }
-    convenience init(dict: Dictionary<String,Any>) {
-        self.init()
-        if let topic = dict[Keys.TOPIC] as? String {
-            self.topic = topic
-        }
-        if let unsubscribe = dict[Keys.UNSUBSCRIBE] as? Bool {
-            self.unsubscribe = unsubscribe
-        }
-        if let eventValue = dict[Keys.EVENTVALUE] as? String {
-            self.eventValue = eventValue
+// Most strona ↔ powłoka dla pushy (1.1.3, publikacja 210). Strona
+// (client/src/lib/push.ts) wysyła wiadomości "push-permission-state",
+// "push-permission-request" i "push-token"; odpowiedzi idą zdarzeniami
+// o tych samych nazwach na window. Token FCM strona zgłasza panelowi
+// (POST /api/client/push/subscribe, transport "fcm", platforma "ios").
+
+// Tekst jako literał JS (z cudzysłowami, bezpieczne znaki specjalne).
+private func jsString(_ s: String) -> String {
+    guard let data = try? JSONSerialization.data(withJSONObject: [s]),
+          let arr = String(data: data, encoding: .utf8) else { return "\"\"" }
+    return String(arr.dropFirst().dropLast())
+}
+
+// Skrypt na stronie, gdy jest już wczytana; inaczej ponowna próba za sekundę.
+// Booksero.webView bywa jeszcze nil (token FCM przychodzi tuż po starcie).
+func evaluateWhenReady(_ script: String) {
+    DispatchQueue.main.async {
+        if let wv = Booksero.webView, !wv.isHidden, !wv.isLoading {
+            wv.evaluateJavaScript(script)
+        } else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { evaluateWhenReady(script) }
         }
     }
 }
 
-func handleSubscribeTouch(message: WKScriptMessage) {
-  // [START subscribe_topic]
-    let subscribeMessages = parseSubscribeMessage(message: message)
-    if (subscribeMessages.count > 0){
-        let _message = subscribeMessages[0]
-        if (_message.unsubscribe) {
-            Messaging.messaging().unsubscribe(fromTopic: _message.topic) { error in }
-        }
-        else {
-            Messaging.messaging().subscribe(toTopic: _message.topic) { error in }
-        }
-    }
-    
-
-  // [END subscribe_topic]
+private func dispatchToWeb(event: String, detail: String) {
+    evaluateWhenReady("window.dispatchEvent(new CustomEvent(\(jsString(event)), { detail: \(jsString(detail)) }))")
 }
 
-func parseSubscribeMessage(message: WKScriptMessage) -> [SubscribeMessage] {
-    var subscribeMessages = [SubscribeMessage]()
-    if let objStr = message.body as? String {
-
-        let data: Data = objStr.data(using: .utf8)!
-        do {
-            let jsObj = try JSONSerialization.jsonObject(with: data, options: .init(rawValue: 0))
-            if let jsonObjDict = jsObj as? Dictionary<String, Any> {
-                let subscribeMessage = SubscribeMessage(dict: jsonObjDict)
-                subscribeMessages.append(subscribeMessage)
-            } else if let jsonArr = jsObj as? [Dictionary<String, Any>] {
-                for jsonObj in jsonArr {
-                    let sMessage = SubscribeMessage(dict: jsonObj)
-                    subscribeMessages.append(sMessage)
-                }
-            }
-        } catch _ {
-            
-        }
-    }
-    return subscribeMessages
-}
-
-func returnPermissionResult(isGranted: Bool){
-    DispatchQueue.main.async(execute: {
-        if (isGranted){
-            Booksero.webView.evaluateJavaScript("this.dispatchEvent(new CustomEvent('push-permission-request', { detail: 'granted' }))")
-        }
-        else {
-            Booksero.webView.evaluateJavaScript("this.dispatchEvent(new CustomEvent('push-permission-request', { detail: 'denied' }))")
-        }
-    })
-}
-func returnPermissionState(state: String){
-    DispatchQueue.main.async(execute: {
-        Booksero.webView.evaluateJavaScript("this.dispatchEvent(new CustomEvent('push-permission-state', { detail: '\(state)' }))")
-    })
+func sendFcmTokenToWebView(token: String) {
+    evaluateWhenReady("window.__booktagoFcmToken = \(jsString(token)); window.dispatchEvent(new CustomEvent('push-token', { detail: \(jsString(token)) }))")
 }
 
 func handlePushPermission() {
-    UNUserNotificationCenter.current().getNotificationSettings () { settings in
-            switch settings.authorizationStatus {
-            case .notDetermined:
-                let authOptions: UNAuthorizationOptions = [.alert, .badge, .sound]
-                UNUserNotificationCenter.current().requestAuthorization(
-                    options: authOptions,
-                    completionHandler: { (success, error) in
-                        if error == nil {
-                            if success == true {
-                                returnPermissionResult(isGranted: true)
-                                DispatchQueue.main.async {
-                                  UIApplication.shared.registerForRemoteNotifications()
-                                }
-                            }
-                            else {
-                                returnPermissionResult(isGranted: false)
-                            }
-                        }
-                        else {
-                            returnPermissionResult(isGranted: false)
-                        }
-                    }
-                )
-            case .denied:
-                returnPermissionResult(isGranted: false)
-            case .authorized, .ephemeral, .provisional:
-                returnPermissionResult(isGranted: true)
-            @unknown default:
-                return;
-            }
-        }
-}
-func handlePushState() {
-    UNUserNotificationCenter.current().getNotificationSettings () { settings in
+    guard firebaseReady else { return dispatchToWeb(event: "push-permission-request", detail: "denied") }
+    UNUserNotificationCenter.current().getNotificationSettings { settings in
         switch settings.authorizationStatus {
         case .notDetermined:
-            returnPermissionState(state: "notDetermined")
-        case .denied:
-            returnPermissionState(state: "denied")
-        case .authorized:
-            returnPermissionState(state: "authorized")
-        case .ephemeral:
-            returnPermissionState(state: "ephemeral")
-        case .provisional:
-            returnPermissionState(state: "provisional")
-        @unknown default:
-            returnPermissionState(state: "unknown")
-            return;
-        }
-    }
-}
-
-func checkViewAndEvaluate(event: String, detail: String) {
-    if (!Booksero.webView.isHidden && !Booksero.webView.isLoading ) {
-        DispatchQueue.main.async(execute: {
-            Booksero.webView.evaluateJavaScript("this.dispatchEvent(new CustomEvent('\(event)', { detail: \(detail) }))")
-        })
-    }
-    else {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            checkViewAndEvaluate(event: event, detail: detail)
-        }
-    }
-}
-
-func handleFCMToken(){
-    DispatchQueue.main.async(execute: {
-        Messaging.messaging().token { token, error in
-            if let error = error {
-                print("Error fetching FCM registration token: \(error)")
-                checkViewAndEvaluate(event: "push-token", detail: "ERROR GET TOKEN")
-            } else if let token = token {
-                print("FCM registration token: \(token)")
-                checkViewAndEvaluate(event: "push-token", detail: "'\(token)'")
+            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { granted, error in
+                let ok = granted && error == nil
+                if ok { DispatchQueue.main.async { UIApplication.shared.registerForRemoteNotifications() } }
+                dispatchToWeb(event: "push-permission-request", detail: ok ? "granted" : "denied")
             }
-        }   
-    })
+        case .authorized, .provisional, .ephemeral:
+            DispatchQueue.main.async { UIApplication.shared.registerForRemoteNotifications() }
+            dispatchToWeb(event: "push-permission-request", detail: "granted")
+        default:
+            dispatchToWeb(event: "push-permission-request", detail: "denied")
+        }
+    }
 }
 
-func sendPushToWebView(userInfo: [AnyHashable: Any]){
-    var json = "";
-    do {
-        let jsonData = try JSONSerialization.data(withJSONObject: userInfo)
-        json = String(data: jsonData, encoding: .utf8)!
-    } catch {
-        print("ERROR: userInfo parsing problem")
-        return
+func handlePushState() {
+    guard firebaseReady else { return dispatchToWeb(event: "push-permission-state", detail: "unsupported") }
+    UNUserNotificationCenter.current().getNotificationSettings { settings in
+        let state: String
+        switch settings.authorizationStatus {
+        case .notDetermined: state = "notDetermined"
+        case .denied: state = "denied"
+        case .authorized: state = "authorized"
+        case .ephemeral: state = "ephemeral"
+        case .provisional: state = "provisional"
+        @unknown default: state = "unknown"
+        }
+        dispatchToWeb(event: "push-permission-state", detail: state)
     }
-    checkViewAndEvaluate(event: "push-notification", detail: json)
 }
 
-func sendPushClickToWebView(userInfo: [AnyHashable: Any]){
-    var json = "";
-    do {
-        let jsonData = try JSONSerialization.data(withJSONObject: userInfo)
-        json = String(data: jsonData, encoding: .utf8)!
-    } catch {
-        print("ERROR: userInfo parsing problem")
-        return
+func handleFCMToken() {
+    guard firebaseReady else { return }
+    DispatchQueue.main.async {
+        Messaging.messaging().token { token, error in
+            if let token = token, !token.isEmpty, error == nil {
+                sendFcmTokenToWebView(token: token)
+            } else {
+                // Brak tokenu (np. jeszcze bez zgody albo bez sieci) — strona czeka do limitu czasu.
+                print("FCM token unavailable: \(String(describing: error))")
+            }
+        }
     }
-    checkViewAndEvaluate(event: "push-notification-click", detail: json)
+}
+
+// Stuknięcie w powiadomienie: `data.url` z panelu (kontrakt §3.4).
+//  - ścieżka względna albo adres aplikacji (allowedOrigins) → w aplikacji;
+//  - strony publiczne panelu (potwierdzenie, odwołanie, opinia, płatność) → Safari;
+//  - inne domeny — nic nie otwieramy.
+let panelHosts: [String] = ["panel.booktago.com", "panel.booksero.com"]
+
+func openFromNotification(userInfo: [AnyHashable: Any]) {
+    guard let raw = userInfo["url"] as? String, !raw.isEmpty else { return }
+    let url: URL?
+    if raw.hasPrefix("/") && !raw.hasPrefix("//") {
+        url = URL(string: raw, relativeTo: rootUrl)?.absoluteURL
+    } else {
+        url = URL(string: raw)
+    }
+    guard let target = url, target.scheme?.lowercased() == "https", let host = target.host?.lowercased() else { return }
+
+    if allowedOrigins.contains(where: { hostMatches(host, origin: $0) }) {
+        DispatchQueue.main.async {
+            if let wv = Booksero.webView {
+                wv.load(URLRequest(url: target))
+            } else {
+                // Zimny start: ViewController wczyta ten adres zamiast strony głównej.
+                SceneDelegate.universalLinkToLaunch = target
+            }
+        }
+    } else if panelHosts.contains(host) {
+        DispatchQueue.main.async { UIApplication.shared.open(target) }
+    }
 }

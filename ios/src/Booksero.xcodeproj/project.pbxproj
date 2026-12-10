@@ -429,7 +429,7 @@
 				CODE_SIGN_ENTITLEMENTS = "Booksero/Entitlements/Entitlements.plist";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = 9WBP3PU6FA;
 				INFOPLIST_FILE = "Booksero/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -437,8 +437,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1.2;
-				CURRENT_PROJECT_VERSION = 5;
+				MARKETING_VERSION = 1.1.3;
+				CURRENT_PROJECT_VERSION = 6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.booksero.app";
 				PRODUCT_NAME = "Booksero";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -457,7 +457,7 @@
 				CLANG_ENABLE_MODULES = NO;
 				CODE_SIGN_ENTITLEMENTS = "Booksero/Entitlements/Entitlements.plist";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = 9WBP3PU6FA;
 				INFOPLIST_FILE = "Booksero/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -465,8 +465,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1.2;
-				CURRENT_PROJECT_VERSION = 5;
+				MARKETING_VERSION = 1.1.3;
+				CURRENT_PROJECT_VERSION = 6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.booksero.app";
 				PRODUCT_NAME = "Booksero";
 				SUPPORTS_MACCATALYST = YES;

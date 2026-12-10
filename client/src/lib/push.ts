@@ -1,13 +1,14 @@
 // Web Push + sygnał instalacji (PWA). Klucz publiczny VAPID pobieramy z API
 // (zero sekretów w aplikacji); treść i język powiadomień ogarnia serwer.
 import { api, ApiError } from "./api";
-import { getAuthTenant } from "./auth";
+import { getAuthTenant, getToken } from "./auth";
 
 export type PushPlatform = "android" | "ios" | "web";
 export type PushState = "unsupported" | "ios-install" | "denied" | "default" | "subscribed";
 
 export function platform(): PushPlatform {
   const ua = navigator.userAgent || "";
+  if (/PWAShell/i.test(ua)) return "ios";
   if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
   if (/Android/i.test(ua)) return "android";
   return "web";
@@ -54,7 +55,88 @@ export function isStandalone(): boolean {
 }
 
 export function pushSupported(): boolean {
+  if (nativeFcm()) return true;
   return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+}
+
+// ── iPhone: powłoka iOS z App Store (1.1.3+) — push przez Firebase (FCM) ────
+// W WKWebView nie ma Web Push, więc zgodę, token i wyświetlanie załatwia natywna
+// powłoka (ios/src/Booksero/PushNotifications.swift), a strona tylko zgłasza
+// token panelowi (publikacja 210, kontrakt §3.2: transport "fcm", platforma
+// "ios"). Powłoka 1.1.3+ wstrzykuje `window.booktagoShell.fcm` dopiero wtedy,
+// gdy Firebase jest skonfigurowany — starsza powłoka (1.1.2) go nie ma i ma
+// zostać bez pushy (i bez podpowiedzi „dodaj do ekranu głównego”).
+type NativeWindow = Window & {
+  booktagoShell?: { fcm?: boolean; version?: string };
+  __booktagoFcmToken?: string;
+  webkit?: { messageHandlers?: Record<string, { postMessage: (body: unknown) => void }> };
+};
+
+function nativeFcm(): boolean {
+  try {
+    const w = window as NativeWindow;
+    return !!w.booktagoShell?.fcm && !!w.webkit?.messageHandlers?.["push-permission-request"];
+  } catch {
+    return false;
+  }
+}
+
+// Powłoka iOS z App Store, także starsza (bez FCM).
+function isIosShell(): boolean {
+  try {
+    if (/PWAShell/i.test(navigator.userAgent || "")) return true;
+    return /app-platform=\s*iOS/i.test(decodeURIComponent(document.cookie || ""));
+  } catch {
+    return false;
+  }
+}
+
+function postNative(name: string): void {
+  (window as NativeWindow).webkit?.messageHandlers?.[name]?.postMessage("");
+}
+
+// Pytanie do powłoki → odpowiedź przychodzi zdarzeniem `name` na window.
+function nativeAsk<T>(name: string, timeoutMs: number): Promise<T | null> {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (v: T | null) => {
+      if (done) return;
+      done = true;
+      window.removeEventListener(name, onEvent);
+      resolve(v);
+    };
+    const onEvent = (e: Event) => finish((e as CustomEvent<T>).detail ?? null);
+    window.addEventListener(name, onEvent);
+    setTimeout(() => finish(null), timeoutMs);
+    postNative(name);
+  });
+}
+
+async function nativePermission(): Promise<NotificationPermission> {
+  const st = await nativeAsk<string>("push-permission-state", 3000);
+  if (st === "authorized" || st === "provisional" || st === "ephemeral") return "granted";
+  if (st === "denied") return "denied";
+  return "default";
+}
+
+// Token FCM: najpierw ten, który powłoka już podała (window.__booktagoFcmToken),
+// potem pytanie. Tuż po zgodzie token przychodzi po chwili (rejestracja w APNs).
+async function nativeToken(timeoutMs = 15000): Promise<string | null> {
+  const cached = (window as NativeWindow).__booktagoFcmToken;
+  if (typeof cached === "string" && cached) return cached;
+  const tok = await nativeAsk<string>("push-token", timeoutMs);
+  return typeof tok === "string" && tok ? tok : null;
+}
+
+// Firebase odświeża token sam (przy starcie, po reinstalacji, po wymianie) —
+// nowy token zgłaszamy panelowi, jeśli klientka jest zalogowana.
+let lastSentFcm: string | null = null;
+if (typeof window !== "undefined") {
+  window.addEventListener("push-token", (e) => {
+    const tok = (e as CustomEvent<string>).detail;
+    if (!nativeFcm() || typeof tok !== "string" || !tok || tok === lastSentFcm || !getToken()) return;
+    void autoRejoinPush();
+  });
 }
 
 function urlBase64ToUint8Array(base64: string): Uint8Array {
@@ -70,6 +152,15 @@ function urlBase64ToUint8Array(base64: string): Uint8Array {
 // iOS bez instalacji na ekranie głównym nie wspiera Web Push (iOS >= 16.4
 // tylko w trybie standalone) — wtedy pokazujemy podpowiedź, nie prośbę o zgodę.
 export async function getPushState(): Promise<PushState> {
+  if (nativeFcm()) {
+    const perm = await nativePermission();
+    if (perm === "denied") return "denied";
+    if (perm === "granted" && (window as NativeWindow).__booktagoFcmToken) return "subscribed";
+    return "default";
+  }
+  // Starsza powłoka iOS (bez FCM): pushy nie będzie, a „dodaj do ekranu
+  // głównego” w aplikacji ze sklepu nie ma sensu.
+  if (isIosShell()) return "unsupported";
   if (!pushSupported()) return platform() === "ios" ? "ios-install" : "unsupported";
   if (Notification.permission === "denied") return "denied";
   if (Notification.permission === "granted") {
@@ -87,6 +178,13 @@ export async function getPushState(): Promise<PushState> {
 // Subskrypcja + rejestracja urządzenia w panelu Booktago. Wymaga zgody (granted).
 // Idempotentne (upsert po endpoint) — bezpieczne przy każdym starcie aplikacji.
 export async function ensurePushSubscribed(): Promise<"ok" | "disabled" | "unsupported"> {
+  if (nativeFcm()) {
+    const tok = await nativeToken();
+    if (!tok) return "unsupported";
+    await api.pushSubscribe({ transport: "fcm", endpoint: tok, platform: "ios" });
+    lastSentFcm = tok;
+    return "ok";
+  }
   if (!pushSupported()) return "unsupported";
   let key: string;
   try {
@@ -120,7 +218,10 @@ export async function ensurePushSubscribed(): Promise<"ok" | "disabled" | "unsup
 // urządzenia klienta i tak mają się dorejestrować (R2 SPEC per-konto).
 export async function enablePush(): Promise<"ok" | "denied" | "disabled" | "unsupported"> {
   if (!pushSupported()) return "unsupported";
-  const perm = await Notification.requestPermission();
+  // iPhone: systemowe okno zgody pokazuje powłoka; czekamy na decyzję klientki.
+  const perm = nativeFcm()
+    ? ((await nativeAsk<string>("push-permission-request", 120000)) === "granted" ? "granted" : "denied")
+    : await Notification.requestPermission();
   if (perm !== "granted") {
     await api.pushEnable().catch(() => {});
     return "denied";
@@ -133,7 +234,8 @@ export async function enablePush(): Promise<"ok" | "denied" | "disabled" | "unsu
 // subskrypcję tego urządzenia (R3).
 export async function disablePush(): Promise<void> {
   await api.pushDisable().catch(() => {});
-  if (!pushSupported()) return;
+  // iPhone: token FCM zostaje w telefonie — panel już go unieważnił.
+  if (nativeFcm() || !pushSupported()) return;
   try {
     const reg = await navigator.serviceWorker.ready;
     const sub = await reg.pushManager.getSubscription();
@@ -145,6 +247,7 @@ export async function disablePush(): Promise<void> {
 
 // Czy TO urządzenie ma aktywną lokalną subskrypcję.
 export async function deviceSubscribed(): Promise<boolean> {
+  if (nativeFcm()) return (await nativePermission()) === "granted" && !!(window as NativeWindow).__booktagoFcmToken;
   if (!pushSupported() || Notification.permission !== "granted") return false;
   try {
     const reg = await navigator.serviceWorker.ready;
@@ -202,11 +305,12 @@ export async function autoRejoinPush(): Promise<"joined" | "needs-permission" | 
     if (!pushSupported()) return "idle";
     const st = await api.pushStatus();
     if (!st.enabled) return "idle";
-    if (Notification.permission === "granted") {
+    const perm = nativeFcm() ? await nativePermission() : Notification.permission;
+    if (perm === "granted") {
       await ensurePushSubscribed();
       return "joined";
     }
-    if (Notification.permission === "default") {
+    if (perm === "default") {
       zglosPotrzebeZgody();
       return "needs-permission";
     }
@@ -220,6 +324,12 @@ export async function autoRejoinPush(): Promise<"joined" | "needs-permission" | 
 // i skasuj lokalną subskrypcję.
 export async function disablePushOnLogout(): Promise<void> {
   try {
+    if (nativeFcm()) {
+      const tok = (window as NativeWindow).__booktagoFcmToken;
+      if (tok) await api.pushUnsubscribe(tok).catch(() => {});
+      lastSentFcm = null;
+      return;
+    }
     if (!pushSupported()) return;
     const reg = await navigator.serviceWorker.ready;
     const sub = await reg.pushManager.getSubscription();

@@ -5,7 +5,6 @@ struct Cookie {
     var value: String
 }
 
-let gcmMessageIDKey = "00000000000" // update this with actual ID if using Firebase 
 
 // URL for first launch
 // Krok 2 Booktago: aplikacja startuje z nowego adresu. Stary host zostaje

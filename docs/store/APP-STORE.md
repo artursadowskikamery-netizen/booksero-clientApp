@@ -1,6 +1,18 @@
 # Booksero w App Store (iOS) — stan i plan
 
-Stan na 2026-10-22.
+Stan na 2026-12-10.
+
+## DO WYSŁANIA — wersja 1.1.3 (6): push przez Firebase (publikacja 210, PLAN 145)
+- Repo: powłoka z Firebase Messaging (AppDelegate.swift, PushNotifications.swift,
+  WebView.swift), strona 1.0.56 zgłasza token FCM panelowi (transport "fcm").
+- `ios/src/Booksero/GoogleService-Info.plist` w repo to WZÓR szablonu — przed
+  Archive podmienić go na Macu plikiem z Firebase (projekt booktago-beb5e,
+  aplikacja iOS com.booksero.app). Prawdziwego pliku NIE commitujemy (repo
+  publiczne). Bez podmiany aplikacja działa jak 1.1.2 (bez pushy).
+- Push Notifications: `aps-environment = production` w Entitlements.plist,
+  identyfikator com.booksero.app z Push Notifications, klucz APNs 3GN8S2RVJF
+  w Firebase. Test przez TestFlight (produkcyjne APNs), nie z Xcode na kablu.
+
 
 ## WYSŁANE DO RECENZJI — 2026-10-22, wersja 1.1.2 (5)
 - 1.1.1 (sama lista CFBundleLocalizations) NIE zmieniła wiersza „Języki”
