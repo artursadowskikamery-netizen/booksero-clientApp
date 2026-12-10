@@ -6,6 +6,7 @@ import { isLoggedIn } from "../lib/auth";
 import {
   PUSH_REPROMPT_EVENT,
   enablePush,
+  permissionNow,
   hostPonownejZgody,
   pushSupported,
   repromptRequested,
@@ -48,7 +49,7 @@ export default function PushReprompt() {
   if (!requested || hidden) return null;
   if (!hostPonownejZgody() || !pushSupported()) return null;
   if (!isLoggedIn()) return null;
-  if (Notification.permission !== "default") return null;
+  if (permissionNow() !== "default") return null;
   if (dismissed()) return null;
   // Nie zasłaniamy startu, logowania ani rezerwacji.
   if (loc === "/" || loc.endsWith("/login") || loc.endsWith("/book")) return null;

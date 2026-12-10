@@ -9,6 +9,20 @@ Data w formacie RRRR-MM-DD.
 
 ---
 
+## [1.0.57] — 2026-12-10 — czarny ekran po logowaniu w iOS 1.1.3
+
+- **Naprawa:** w powłoce iOS 1.1.3 (TestFlight) po zalogowaniu aplikacja
+  pokazywała czarny ekran, także po odświeżeniu. Przyczyna: baner
+  „Włącz powiadomienia ponownie” (`PushReprompt`) czytał
+  `Notification.permission`, a w WKWebView nie ma `Notification` — wyjątek
+  przy rysowaniu zdejmował całą aplikację. Do 1.0.56 baner w powłoce iOS się
+  nie rysował (brak Web Push), od 1.0.56 powłoka z FCM jest „push-zdolna”.
+  Baner pojawia się po zalogowaniu na koncie z włączonymi powiadomieniami,
+  gdy telefon nie ma jeszcze zgody (booktago.app).
+- Nowa funkcja `permissionNow()` w `lib/push.ts` — zgoda bez odwołania do
+  globalnego `Notification`. Poprawka tylko po stronie strony: wystarczy
+  Republish „Klient App”, nowy build iOS niepotrzebny.
+
 ## [1.0.56] — 2026-12-10 — push na iPhonie przez Firebase (powłoka iOS 1.1.3, publikacja 210)
 
 - **Strona aplikacji obsługuje push z powłoki iOS 1.1.3.** W WKWebView nie ma

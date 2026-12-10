@@ -54,6 +54,20 @@ export function isStandalone(): boolean {
   }
 }
 
+// Zgoda przeglądarki BEZ odwołania do globalnego `Notification`, którego
+// w powłoce iOS (WKWebView) nie ma — odczyt `Notification.permission` rzucał
+// tam wyjątek przy rysowaniu i aplikacja zostawała z czarnym ekranem
+// (1.1.3 z TestFlight, 2026-12-10). W powłoce z FCM zgodę zna tylko powłoka
+// (pytanie asynchroniczne) — tu „default”, bo baner pojawia się wyłącznie
+// po zgłoszeniu potrzeby zgody (autoRejoinPush przy stanie „default”).
+export function permissionNow(): NotificationPermission {
+  try {
+    return typeof Notification !== "undefined" ? Notification.permission : "default";
+  } catch {
+    return "default";
+  }
+}
+
 export function pushSupported(): boolean {
   if (nativeFcm()) return true;
   return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
