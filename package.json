@@ -1,6 +1,6 @@
 {
   "name": "booksero-clientapp",
-  "version": "1.0.57",
+  "version": "1.0.58",
   "type": "module",
   "license": "MIT",
   "description": "Booktago — konsumencka aplikacja (PWA) platformy rezerwacyjnej Booktago.",
@@ -9,7 +9,7 @@
     "build": "tsx script/build.ts",
     "start": "NODE_ENV=production node dist/index.cjs",
     "check": "tsc",
-    "test": "tsx --test server/*.test.ts"
+    "test": "tsx --test server/*.test.ts client/src/lib/*.test.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.60.5",

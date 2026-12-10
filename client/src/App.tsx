@@ -18,6 +18,7 @@ import ReferralLink from "./pages/ReferralLink";
 import Notifications from "./pages/Notifications";
 import PushOpen from "./pages/PushOpen";
 import SlugRedirect from "./pages/SlugRedirect";
+import QrGate from "./components/QrGate";
 import InstallBanner from "./components/InstallBanner";
 import PushReprompt from "./components/PushReprompt";
 import SalonAccent from "./components/SalonAccent";
@@ -52,6 +53,8 @@ function PushBootstrap() {
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      {/* Kod QR z „Zaproś klientki” (?qr=1): sklep albo lokalizacja — PLAN 1703 */}
+      <QrGate>
       <PushBootstrap />
       {/* Kolor lokalizacji dla WSZYSTKICH ekranów /salon/… — jeden właściciel */}
       <SalonAccent />
@@ -76,6 +79,7 @@ export default function App() {
         <Route path="/:slug" component={SlugRedirect} />
         <Route component={NotFound} />
       </Switch>
+      </QrGate>
     </QueryClientProvider>
   );
 }

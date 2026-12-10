@@ -21,6 +21,7 @@ export const LANG_LABELS: Record<Lang, string> = {
 const resources = {
   pl: { translation: {
     common: { allLocations: "Wszystkie lokalizacje", mySalons: "Moje salony", addSalon: "Dodaj salon", otherFirms: "Twoje pozostałe firmy", salonGone: "Ten salon nie jest już dostępny.", phoneCountry: "Kraj numeru", invalidPhone: "Podaj prawidłowy numer telefonu", book: "Rezerwuj wizytę", bookCouple: "Rezerwuj dla pary — 2 osoby", next: "Dalej", back: "Wstecz", chooseCountry: "Wybierz kraj", chooseCity: "Wybierz miasto", chooseSalon: "Wybierz salon", login: "Zaloguj", loading: "Ładowanie…", services: "Usługi", team: "Zespół", reviews: "Opinie", soon: "Dostępne wkrótce", language: "Język", pageNotFound: "Nie znaleziono strony." },
+    qrApp: { title: "Pobierz aplikację Booktago", scanAgain: "Po instalacji zeskanuj ten sam kod jeszcze raz — otworzy się od razu ta lokalizacja.", openBrowser: "Otwórz w przeglądarce", redirect: "Otwieram sklep z aplikacjami…" },
     tabs: { salon: "Salon", book: "Rezerwuj", visits: "Wizyty", rewards: "Bonusy", profile: "Profil" },
     welcome: { title: "Witamy Cię w Booktago", subtitle: "Rezerwuj wizyty w swoim ulubionym miejscu — szybko i bez dzwonienia.", start: "Zaczynajmy" },
     salon: { selfcare: "Zadbaj o siebie", subtitle: "Wolne terminy już w tym tygodniu", allServices: "Zobacz wszystkie usługi ({{count}})" },
@@ -38,6 +39,7 @@ const resources = {
   }},
   en: { translation: {
     common: { allLocations: "All locations", mySalons: "My salons", addSalon: "Add a salon", otherFirms: "Your other businesses", salonGone: "This salon is no longer available.", phoneCountry: "Number country", invalidPhone: "Enter a valid phone number", book: "Book an appointment", bookCouple: "Book for two", next: "Next", back: "Back", chooseCountry: "Choose a country", chooseCity: "Choose a city", chooseSalon: "Choose a salon", login: "Log in", loading: "Loading…", services: "Services", team: "Team", reviews: "Reviews", soon: "Coming soon", language: "Language", pageNotFound: "Page not found." },
+    qrApp: { title: "Get the Booktago app", scanAgain: "After installing, scan the same code again — this location will open right away.", openBrowser: "Open in the browser", redirect: "Opening the app store…" },
     tabs: { salon: "Salon", book: "Book", visits: "Visits", rewards: "Rewards", profile: "Profile" },
     welcome: { title: "Welcome to Booktago", subtitle: "Book appointments at your favourite place — fast, no phone calls.", start: "Get started" },
     salon: { selfcare: "Take care of yourself", subtitle: "Free slots this week", allServices: "See all services ({{count}})" },
@@ -55,6 +57,7 @@ const resources = {
   }},
   de: { translation: {
     common: { allLocations: "Alle Standorte", mySalons: "Meine Salons", addSalon: "Salon hinzufügen", otherFirms: "Deine weiteren Unternehmen", salonGone: "Dieser Salon ist nicht mehr verfügbar.", phoneCountry: "Land der Nummer", invalidPhone: "Bitte eine gültige Telefonnummer eingeben", book: "Termin buchen", bookCouple: "Für zwei buchen", next: "Weiter", back: "Zurück", chooseCountry: "Land wählen", chooseCity: "Stadt wählen", chooseSalon: "Salon wählen", login: "Anmelden", loading: "Wird geladen…", services: "Leistungen", team: "Team", reviews: "Bewertungen", soon: "Bald verfügbar", language: "Sprache", pageNotFound: "Seite nicht gefunden." },
+    qrApp: { title: "Hol dir die Booktago-App", scanAgain: "Scanne nach der Installation denselben Code noch einmal — dieser Standort öffnet sich sofort.", openBrowser: "Im Browser öffnen", redirect: "App-Store wird geöffnet…" },
     tabs: { salon: "Salon", book: "Buchen", visits: "Termine", rewards: "Boni", profile: "Profil" },
     welcome: { title: "Willkommen bei Booktago", subtitle: "Buche Termine bei deinem Lieblingsort — schnell und ohne Anruf.", start: "Los geht's" },
     salon: { selfcare: "Tu dir etwas Gutes", subtitle: "Freie Termine diese Woche", allServices: "Alle Dienstleistungen ansehen ({{count}})" },
@@ -72,6 +75,7 @@ const resources = {
   }},
   nl: { translation: {
     common: { allLocations: "Alle locaties", mySalons: "Mijn salons", addSalon: "Salon toevoegen", otherFirms: "Je andere bedrijven", salonGone: "Deze salon is niet meer beschikbaar.", phoneCountry: "Land van nummer", invalidPhone: "Voer een geldig telefoonnummer in", book: "Afspraak boeken", bookCouple: "Boek voor twee", next: "Volgende", back: "Terug", chooseCountry: "Kies een land", chooseCity: "Kies een stad", chooseSalon: "Kies een salon", login: "Inloggen", loading: "Laden…", services: "Diensten", team: "Team", reviews: "Beoordelingen", soon: "Binnenkort beschikbaar", language: "Taal", pageNotFound: "Pagina niet gevonden." },
+    qrApp: { title: "Download de Booktago-app", scanAgain: "Scan na de installatie dezelfde code nog een keer — deze locatie opent meteen.", openBrowser: "Openen in de browser", redirect: "App-winkel wordt geopend…" },
     tabs: { salon: "Salon", book: "Boeken", visits: "Afspraken", rewards: "Bonussen", profile: "Profiel" },
     welcome: { title: "Welkom bij Booktago", subtitle: "Boek afspraken op je favoriete plek — snel en zonder te bellen.", start: "Aan de slag" },
     salon: { selfcare: "Zorg goed voor jezelf", subtitle: "Vrije plekken deze week", allServices: "Alle behandelingen bekijken ({{count}})" },
@@ -89,6 +93,7 @@ const resources = {
   }},
   cs: { translation: {
     common: { allLocations: "Všechny pobočky", mySalons: "Moje salony", addSalon: "Přidat salon", otherFirms: "Tvé další firmy", salonGone: "Tento salon už není dostupný.", phoneCountry: "Země čísla", invalidPhone: "Zadejte platné telefonní číslo", book: "Rezervovat termín", bookCouple: "Rezervovat pro dva", next: "Dále", back: "Zpět", chooseCountry: "Vyberte zemi", chooseCity: "Vyberte město", chooseSalon: "Vyberte salon", login: "Přihlásit se", loading: "Načítání…", services: "Služby", team: "Tým", reviews: "Recenze", soon: "Již brzy", language: "Jazyk", pageNotFound: "Stránka nenalezena." },
+    qrApp: { title: "Stáhni si aplikaci Booktago", scanAgain: "Po instalaci naskenuj stejný kód znovu — tato pobočka se hned otevře.", openBrowser: "Otevřít v prohlížeči", redirect: "Otevírám obchod s aplikacemi…" },
     tabs: { salon: "Salon", book: "Rezervovat", visits: "Návštěvy", rewards: "Bonusy", profile: "Profil" },
     welcome: { title: "Vítejte v Booktago", subtitle: "Rezervujte si termíny ve svém oblíbeném místě — rychle a bez telefonování.", start: "Začít" },
     salon: { selfcare: "Dopřejte si péči", subtitle: "Volné termíny už tento týden", allServices: "Zobrazit všechny služby ({{count}})" },
@@ -106,6 +111,7 @@ const resources = {
   }},
   sv: { translation: {
     common: { allLocations: "Alla platser", mySalons: "Mina salonger", addSalon: "Lägg till salong", otherFirms: "Dina övriga företag", salonGone: "Denna salong är inte längre tillgänglig.", phoneCountry: "Nummerland", invalidPhone: "Ange ett giltigt telefonnummer", book: "Boka tid", bookCouple: "Boka för två", next: "Nästa", back: "Tillbaka", chooseCountry: "Välj land", chooseCity: "Välj stad", chooseSalon: "Välj salong", login: "Logga in", loading: "Laddar…", services: "Tjänster", team: "Team", reviews: "Recensioner", soon: "Kommer snart", language: "Språk", pageNotFound: "Sidan hittades inte." },
+    qrApp: { title: "Ladda ner appen Booktago", scanAgain: "Skanna samma kod igen efter installationen — den här platsen öppnas direkt.", openBrowser: "Öppna i webbläsaren", redirect: "Öppnar appbutiken…" },
     tabs: { salon: "Salong", book: "Boka", visits: "Besök", rewards: "Bonusar", profile: "Profil" },
     welcome: { title: "Välkommen till Booktago", subtitle: "Boka tider på ditt favoritställe — snabbt och utan att ringa.", start: "Kom igång" },
     salon: { selfcare: "Unna dig lite omtanke", subtitle: "Lediga tider redan denna vecka", allServices: "Visa alla tjänster ({{count}})" },
@@ -123,6 +129,7 @@ const resources = {
   }},
   es: { translation: {
     common: { allLocations: "Todas las ubicaciones", mySalons: "Mis salones", addSalon: "Añadir salón", otherFirms: "Tus otras empresas", salonGone: "Este salón ya no está disponible.", phoneCountry: "País del número", invalidPhone: "Introduce un número de teléfono válido", book: "Reservar cita", bookCouple: "Reservar para dos", next: "Siguiente", back: "Atrás", chooseCountry: "Elige un país", chooseCity: "Elige una ciudad", chooseSalon: "Elige un salón", login: "Iniciar sesión", loading: "Cargando…", services: "Servicios", team: "Equipo", reviews: "Opiniones", soon: "Próximamente", language: "Idioma", pageNotFound: "Página no encontrada." },
+    qrApp: { title: "Descarga la app Booktago", scanAgain: "Después de instalarla, escanea el mismo código otra vez: se abrirá directamente esta ubicación.", openBrowser: "Abrir en el navegador", redirect: "Abriendo la tienda de aplicaciones…" },
     tabs: { salon: "Salón", book: "Reservar", visits: "Visitas", rewards: "Bonos", profile: "Perfil" },
     welcome: { title: "Bienvenido a Booktago", subtitle: "Reserva citas en tu lugar favorito — rápido y sin llamadas.", start: "Empezar" },
     salon: { selfcare: "Cuídate", subtitle: "Huecos libres esta semana", allServices: "Ver todos los servicios ({{count}})" },
@@ -140,6 +147,7 @@ const resources = {
   }},
   fr: { translation: {
     common: { allLocations: "Tous les établissements", mySalons: "Mes salons", addSalon: "Ajouter un salon", otherFirms: "Tes autres entreprises", salonGone: "Ce salon n'est plus disponible.", phoneCountry: "Pays du numéro", invalidPhone: "Saisissez un numéro de téléphone valide", book: "Prendre rendez-vous", bookCouple: "Réserver pour deux", next: "Suivant", back: "Retour", chooseCountry: "Choisissez un pays", chooseCity: "Choisissez une ville", chooseSalon: "Choisissez un salon", login: "Se connecter", loading: "Chargement…", services: "Prestations", team: "Équipe", reviews: "Avis", soon: "Bientôt disponible", language: "Langue", pageNotFound: "Page introuvable." },
+    qrApp: { title: "Télécharge l'application Booktago", scanAgain: "Après l'installation, scanne à nouveau le même code : cet établissement s'ouvrira directement.", openBrowser: "Ouvrir dans le navigateur", redirect: "Ouverture de la boutique d'applications…" },
     tabs: { salon: "Salon", book: "Réserver", visits: "Visites", rewards: "Bonus", profile: "Profil" },
     welcome: { title: "Bienvenue sur Booktago", subtitle: "Réservez dans votre lieu préféré — rapidement et sans appeler.", start: "Commencer" },
     salon: { selfcare: "Prenez soin de vous", subtitle: "Des créneaux libres cette semaine", allServices: "Voir tous les soins ({{count}})" },
@@ -157,6 +165,7 @@ const resources = {
   }},
   it: { translation: {
     common: { allLocations: "Tutte le sedi", mySalons: "I miei saloni", addSalon: "Aggiungi un salone", otherFirms: "Le tue altre aziende", salonGone: "Questo salone non è più disponibile.", phoneCountry: "Paese del numero", invalidPhone: "Inserisci un numero di telefono valido", book: "Prenota un appuntamento", bookCouple: "Prenota per due", next: "Avanti", back: "Indietro", chooseCountry: "Scegli un paese", chooseCity: "Scegli una città", chooseSalon: "Scegli un salone", login: "Accedi", loading: "Caricamento…", services: "Servizi", team: "Team", reviews: "Recensioni", soon: "In arrivo", language: "Lingua", pageNotFound: "Pagina non trovata." },
+    qrApp: { title: "Scarica l'app Booktago", scanAgain: "Dopo l'installazione, scansiona di nuovo lo stesso codice: si aprirà subito questa sede.", openBrowser: "Apri nel browser", redirect: "Apertura dello store…" },
     tabs: { salon: "Salone", book: "Prenota", visits: "Visite", rewards: "Bonus", profile: "Profilo" },
     welcome: { title: "Benvenuto su Booktago", subtitle: "Prenota nel tuo posto preferito — veloce e senza chiamate.", start: "Inizia" },
     salon: { selfcare: "Prenditi cura di te", subtitle: "Orari liberi questa settimana", allServices: "Vedi tutti i servizi ({{count}})" },
@@ -174,6 +183,7 @@ const resources = {
   }},
   hr: { translation: {
     common: { allLocations: "Sve lokacije", mySalons: "Moji saloni", addSalon: "Dodaj salon", otherFirms: "Tvoje ostale tvrtke", salonGone: "Ovaj salon više nije dostupan.", phoneCountry: "Zemlja broja", invalidPhone: "Unesite ispravan broj telefona", book: "Rezerviraj termin", bookCouple: "Rezerviraj za dvoje", next: "Dalje", back: "Natrag", chooseCountry: "Odaberi državu", chooseCity: "Odaberi grad", chooseSalon: "Odaberi salon", login: "Prijava", loading: "Učitavanje…", services: "Usluge", team: "Tim", reviews: "Recenzije", soon: "Uskoro", language: "Jezik", pageNotFound: "Stranica nije pronađena." },
+    qrApp: { title: "Preuzmi aplikaciju Booktago", scanAgain: "Nakon instalacije ponovno skeniraj isti kod — odmah će se otvoriti ova lokacija.", openBrowser: "Otvori u pregledniku", redirect: "Otvaram trgovinu aplikacija…" },
     tabs: { salon: "Salon", book: "Rezerviraj", visits: "Posjete", rewards: "Bonusi", profile: "Profil" },
     welcome: { title: "Dobrodošli u Booktago", subtitle: "Rezervirajte termine na omiljenom mjestu — brzo i bez poziva.", start: "Započni" },
     salon: { selfcare: "Pobrini se za sebe", subtitle: "Slobodni termini već ovaj tjedan", allServices: "Prikaži sve usluge ({{count}})" },
@@ -191,6 +201,7 @@ const resources = {
   }},
   el: { translation: {
     common: { allLocations: "Όλα τα καταστήματα", mySalons: "Τα σαλόνια μου", addSalon: "Προσθήκη σαλονιού", otherFirms: "Οι άλλες επιχειρήσεις σου", salonGone: "Αυτό το σαλόνι δεν είναι πλέον διαθέσιμο.", phoneCountry: "Χώρα αριθμού", invalidPhone: "Εισαγάγετε έγκυρο αριθμό τηλεφώνου", book: "Κλείσε ραντεβού", bookCouple: "Κράτηση για δύο", next: "Επόμενο", back: "Πίσω", chooseCountry: "Επίλεξε χώρα", chooseCity: "Επίλεξε πόλη", chooseSalon: "Επίλεξε σαλόνι", login: "Σύνδεση", loading: "Φόρτωση…", services: "Υπηρεσίες", team: "Ομάδα", reviews: "Κριτικές", soon: "Έρχεται σύντομα", language: "Γλώσσα", pageNotFound: "Η σελίδα δεν βρέθηκε." },
+    qrApp: { title: "Κατέβασε την εφαρμογή Booktago", scanAgain: "Μετά την εγκατάσταση, σάρωσε ξανά τον ίδιο κωδικό — θα ανοίξει αμέσως αυτό το κατάστημα.", openBrowser: "Άνοιγμα στο πρόγραμμα περιήγησης", redirect: "Άνοιγμα καταστήματος εφαρμογών…" },
     tabs: { salon: "Σαλόνι", book: "Κράτηση", visits: "Επισκέψεις", rewards: "Μπόνους", profile: "Προφίλ" },
     welcome: { title: "Καλώς ήρθες στο Booktago", subtitle: "Κλείσε ραντεβού στο αγαπημένο σου μέρος — γρήγορα και χωρίς τηλέφωνο.", start: "Ξεκίνα" },
     salon: { selfcare: "Φρόντισε τον εαυτό σου", subtitle: "Ελεύθερες ώρες αυτή την εβδομάδα", allServices: "Δες όλες τις υπηρεσίες ({{count}})" },
@@ -208,6 +219,7 @@ const resources = {
   }},
   tr: { translation: {
     common: { allLocations: "Tüm şubeler", mySalons: "Salonlarım", addSalon: "Salon ekle", otherFirms: "Diğer işletmelerin", salonGone: "Bu salon artık kullanılamıyor.", phoneCountry: "Numara ülkesi", invalidPhone: "Geçerli bir telefon numarası girin", book: "Randevu al", bookCouple: "İki kişilik randevu", next: "İleri", back: "Geri", chooseCountry: "Ülke seç", chooseCity: "Şehir seç", chooseSalon: "Salon seç", login: "Giriş yap", loading: "Yükleniyor…", services: "Hizmetler", team: "Ekip", reviews: "Yorumlar", soon: "Çok yakında", language: "Dil", pageNotFound: "Sayfa bulunamadı." },
+    qrApp: { title: "Booktago uygulamasını indir", scanAgain: "Kurulumdan sonra aynı kodu tekrar tara — bu şube hemen açılacak.", openBrowser: "Tarayıcıda aç", redirect: "Uygulama mağazası açılıyor…" },
     tabs: { salon: "Salon", book: "Randevu", visits: "Ziyaretler", rewards: "Bonuslar", profile: "Profil" },
     welcome: { title: "Booktago'ya hoş geldin", subtitle: "Favori mekanında randevu al — hızlı ve telefonsuz.", start: "Başla" },
     salon: { selfcare: "Kendine iyi bak", subtitle: "Bu hafta boş saatler var", allServices: "Tüm hizmetleri gör ({{count}})" },
@@ -225,6 +237,7 @@ const resources = {
   }},
   bg: { translation: {
     common: { allLocations: "Всички локации", mySalons: "Моите салони", addSalon: "Добави салон", otherFirms: "Другите ти фирми", salonGone: "Този салон вече не е достъпен.", phoneCountry: "Държава на номера", invalidPhone: "Въведете валиден телефонен номер", book: "Запази час", bookCouple: "Резервация за двама", next: "Напред", back: "Назад", chooseCountry: "Избери държава", chooseCity: "Избери град", chooseSalon: "Избери салон", login: "Вход", loading: "Зареждане…", services: "Услуги", team: "Екип", reviews: "Отзиви", soon: "Очаквайте скоро", language: "Език", pageNotFound: "Страницата не е намерена." },
+    qrApp: { title: "Изтегли приложението Booktago", scanAgain: "След инсталирането сканирай същия код отново — тази локация ще се отвори веднага.", openBrowser: "Отвори в браузъра", redirect: "Отварям магазина за приложения…" },
     tabs: { salon: "Салон", book: "Резервирай", visits: "Посещения", rewards: "Бонуси", profile: "Профил" },
     welcome: { title: "Добре дошли в Booktago", subtitle: "Запазвай часове в любимото си място — бързо и без обаждания.", start: "Започни" },
     salon: { selfcare: "Погрижи се за себе си", subtitle: "Свободни часове още тази седмица", allServices: "Виж всички услуги ({{count}})" },
@@ -242,6 +255,7 @@ const resources = {
   }},
   fi: { translation: {
     common: { allLocations: "Kaikki toimipisteet", mySalons: "Omat salongit", addSalon: "Lisää salonki", otherFirms: "Muut yrityksesi", salonGone: "Tämä salonki ei ole enää käytettävissä.", phoneCountry: "Numeron maa", invalidPhone: "Anna kelvollinen puhelinnumero", book: "Varaa aika", bookCouple: "Varaa kahdelle", next: "Seuraava", back: "Takaisin", chooseCountry: "Valitse maa", chooseCity: "Valitse kaupunki", chooseSalon: "Valitse salonki", login: "Kirjaudu", loading: "Ladataan…", services: "Palvelut", team: "Tiimi", reviews: "Arvostelut", soon: "Tulossa pian", language: "Kieli", pageNotFound: "Sivua ei löytynyt." },
+    qrApp: { title: "Lataa Booktago-sovellus", scanAgain: "Skannaa sama koodi asennuksen jälkeen uudelleen — tämä toimipiste avautuu heti.", openBrowser: "Avaa selaimessa", redirect: "Avataan sovelluskauppaa…" },
     tabs: { salon: "Salonki", book: "Varaa", visits: "Käynnit", rewards: "Bonukset", profile: "Profiili" },
     welcome: { title: "Tervetuloa Booktagoon", subtitle: "Varaa aikoja suosikkipaikassasi — nopeasti ja ilman puheluita.", start: "Aloita" },
     salon: { selfcare: "Pidä huolta itsestäsi", subtitle: "Vapaita aikoja jo tällä viikolla", allServices: "Näytä kaikki palvelut ({{count}})" },
@@ -259,6 +273,7 @@ const resources = {
   }},
   no: { translation: {
     common: { allLocations: "Alle steder", mySalons: "Mine salonger", addSalon: "Legg til salong", otherFirms: "Dine andre bedrifter", salonGone: "Denne salongen er ikke lenger tilgjengelig.", phoneCountry: "Nummerland", invalidPhone: "Skriv inn et gyldig telefonnummer", book: "Bestill time", bookCouple: "Bestill for to", next: "Neste", back: "Tilbake", chooseCountry: "Velg land", chooseCity: "Velg by", chooseSalon: "Velg salong", login: "Logg inn", loading: "Laster…", services: "Tjenester", team: "Team", reviews: "Anmeldelser", soon: "Kommer snart", language: "Språk", pageNotFound: "Fant ikke siden." },
+    qrApp: { title: "Last ned Booktago-appen", scanAgain: "Skann den samme koden igjen etter installeringen — dette stedet åpnes med en gang.", openBrowser: "Åpne i nettleseren", redirect: "Åpner appbutikken…" },
     tabs: { salon: "Salong", book: "Bestill", visits: "Besøk", rewards: "Bonuser", profile: "Profil" },
     welcome: { title: "Velkommen til Booktago", subtitle: "Bestill timer på ditt favorittsted — raskt og uten å ringe.", start: "Kom i gang" },
     salon: { selfcare: "Ta vare på deg selv", subtitle: "Ledige timer denne uken", allServices: "Se alle tjenester ({{count}})" },
@@ -276,6 +291,7 @@ const resources = {
   }},
   uk: { translation: {
     common: { allLocations: "Усі локації", mySalons: "Мої салони", addSalon: "Додати салон", otherFirms: "Твої інші компанії", salonGone: "Цей салон більше не доступний.", phoneCountry: "Країна номера", invalidPhone: "Введіть дійсний номер телефону", book: "Записатися", bookCouple: "Бронювання для двох", next: "Далі", back: "Назад", chooseCountry: "Виберіть країну", chooseCity: "Виберіть місто", chooseSalon: "Виберіть салон", login: "Увійти", loading: "Завантаження…", services: "Послуги", team: "Команда", reviews: "Відгуки", soon: "Скоро", language: "Мова", pageNotFound: "Сторінку не знайдено." },
+    qrApp: { title: "Завантаж застосунок Booktago", scanAgain: "Після встановлення відскануй той самий код ще раз — ця локація відкриється одразу.", openBrowser: "Відкрити в браузері", redirect: "Відкриваю магазин застосунків…" },
     tabs: { salon: "Салон", book: "Бронювати", visits: "Візити", rewards: "Бонуси", profile: "Профіль" },
     welcome: { title: "Ласкаво просимо до Booktago", subtitle: "Бронюйте візити в улюбленому місці — швидко та без дзвінків.", start: "Почати" },
     salon: { selfcare: "Подбай про себе", subtitle: "Вільні години вже цього тижня", allServices: "Переглянути всі послуги ({{count}})" },

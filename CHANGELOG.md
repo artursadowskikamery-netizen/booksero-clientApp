@@ -9,6 +9,27 @@ Data w formacie RRRR-MM-DD.
 
 ---
 
+## [1.0.58] — 2026-12-10 — kod QR „Zaproś klientki” prowadzi do pobrania aplikacji (PLAN 1703 / publikacja 214)
+
+- Adresy z panelu `booktago.app/salon/<ID>?qr=1` i `booktago.app/t/<tenant>?qr=1`
+  (SPEC-1703 §4, repo booksero, `docs/SPEC-1703-qr-pobierz-aplikacje.md`):
+  - **w aplikacji** (powłoka iOS `PWAShell` / ciasteczko, Android TWA
+    `android-app://`, PWA z ekranu głównego) — `qr=1` znika z adresu
+    (`history.replaceState`), lokalizacja / wybór lokalizacji jak dotąd;
+  - **iPhone / iPad w przeglądarce** (także iPadOS „Macintosh + dotyk”) →
+    App Store id6811678561;
+  - **Android w przeglądarce** → Google Play com.booksero.app;
+  - **komputer** → strona „Pobierz aplikację Booktago”: nazwa lokalizacji
+    (sieci), przyciski App Store i Google Play, „Po instalacji zeskanuj ten sam
+    kod jeszcze raz…”, mały link „Otwórz w przeglądarce” (adres bez `qr`).
+  - Bez `qr=1` — bez zmian; `qr=1` na innych adresach (`/`, `/<slug>`,
+    `/salon/<ID>/login`…) jest ignorowany. Applinks / assetlinks bez zmian.
+- Logika w `client/src/lib/qrEntry.ts` (czysta), bramka `components/QrGate.tsx`
+  (decyzja raz przy starcie — bez pętli), teksty `qrApp.*` w 16 językach.
+- Testy: `client/src/lib/qrEntry.test.ts` (przypadki 1–5, brak pętli, tylko
+  adresy lokalizacji) w `npm test`; w przeglądarce (Chromium, podstawione
+  User-Agent / referrer / standalone) wszystkie przypadki 1–5 przechodzą.
+
 ## [1.0.57] — 2026-12-10 — czarny ekran po logowaniu w iOS 1.1.3
 
 - **Naprawa:** w powłoce iOS 1.1.3 (TestFlight) po zalogowaniu aplikacja
