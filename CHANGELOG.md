@@ -49,6 +49,10 @@ Data w formacie RRRR-MM-DD.
   panel.booksero.com) w Safari, inne domeny — nic.
 - Powiadomienie przy otwartej aplikacji pokazuje się jako baner.
 - Usunięte nieużywane resztki szablonu (tematy FCM, `gcmMessageIDKey`).
+- **Wysłane do App Review 2026-12-10 18:14** („Waiting for Review”): What's New
+  w 8 językach, notatka dla recenzenta o pushach. iPhone Artura (TestFlight,
+  strona 1.0.57) zarejestrowany w FCM — CRM: 1 urządzenie; testowego pusha
+  nie wysyłano (decyzja Artura).
 - **Wgrane do App Store Connect 2026-12-10 17:02** („Uploaded with warnings”:
   SDK iOS 26.5, od kwietnia 2027 wymagany Xcode 27). Na Macu dodana
   capability Push Notifications w Xcode. Plany: Firebase przez SPM (CocoaPods

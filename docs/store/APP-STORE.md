@@ -2,7 +2,21 @@
 
 Stan na 2026-12-10.
 
-## WGRANE DO APP STORE CONNECT — 2026-12-10 17:02, wersja 1.1.3 (6): push przez Firebase (publikacja 210, PLAN 145)
+## WYSŁANE DO RECENZJI — 2026-12-10 18:14, wersja 1.1.3 (6): push przez Firebase (publikacja 210, PLAN 145)
+- STAN 18:14: App Store Connect „Waiting for Review”. What's New w 8 językach
+  (push + stabilność), notatki dla recenzenta uzupełnione o push.
+- Strona 1.0.57 (6004757) opublikowana 17:50 — naprawiony czarny ekran po
+  logowaniu w 1.1.3 (baner PushReprompt czytał `Notification.permission`,
+  którego w WKWebView nie ma). Bez nowego buildu iOS.
+- Test TestFlight (iPhone Artura): logowanie OK, zgoda na powiadomienia,
+  telefon zarejestrowany w FCM (CRM Diagnostyka: 1 urządzenie). Testowego
+  pusha nie wysyłano (decyzja Artura) — pierwsze prawdziwe powiadomienie
+  sprawdzić po publikacji.
+- Uwaga z testu: QR z wizytówki (panel.booktago.com/svp) otwiera Safari, nie
+  aplikację — propozycja: QR dla klientek z aplikacją na booktago.app/<slug>
+  (zlecenie dla panelu do decyzji Artura).
+
+### Wgranie do App Store Connect — 2026-12-10 17:02
 - STAN 17:03 (Claude w Chrome + Artur):
   - Replit „Klient App”: 08c8dd8, build OK, Republish (strona 1.0.56).
   - Mac: git pull 08c8dd8, GoogleService-Info.plist z Firebase podmieniony
