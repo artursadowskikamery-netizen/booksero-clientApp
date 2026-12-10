@@ -35,6 +35,10 @@ Data w formacie RRRR-MM-DD.
   panel.booksero.com) w Safari, inne domeny — nic.
 - Powiadomienie przy otwartej aplikacji pokazuje się jako baner.
 - Usunięte nieużywane resztki szablonu (tematy FCM, `gcmMessageIDKey`).
+- **Wgrane do App Store Connect 2026-12-10 17:02** („Uploaded with warnings”:
+  SDK iOS 26.5, od kwietnia 2027 wymagany Xcode 27). Na Macu dodana
+  capability Push Notifications w Xcode. Plany: Firebase przez SPM (CocoaPods
+  wycofany), Xcode 27 przed kwietniem 2027 — `docs/store/APP-STORE.md`.
 
 ## [1.0.55] — 2026-12-08 — adres IP klientki dla panelu (publikacja 207, PLAN 1518)
 

@@ -2,7 +2,23 @@
 
 Stan na 2026-12-10.
 
-## DO WYSŁANIA — wersja 1.1.3 (6): push przez Firebase (publikacja 210, PLAN 145)
+## WGRANE DO APP STORE CONNECT — 2026-12-10 17:02, wersja 1.1.3 (6): push przez Firebase (publikacja 210, PLAN 145)
+- STAN 17:03 (Claude w Chrome + Artur):
+  - Replit „Klient App”: 08c8dd8, build OK, Republish (strona 1.0.56).
+  - Mac: git pull 08c8dd8, GoogleService-Info.plist z Firebase podmieniony
+    (booktago-beb5e, com.booksero.app), `pod install` OK (9 podów).
+  - Xcode: Team VIVI ESTETIC, podpisywanie automatyczne; Background Modes →
+    Remote notifications było; sekcji Push Notifications nie było —
+    Artur dodał ją przez + Capability (zmiany w projekcie na Macu do
+    sprawdzenia `git diff` i ewentualnego przeniesienia do repo).
+  - Archive 1.1.3 (6) bez błędów (6 ostrzeżeń: `token(completion:)`
+    deprecated, porównanie WKFrameInfo z nil, ikony 4x/8x — jak w 1.1.x).
+  - Distribute → App Store Connect: „Uploaded with warnings” 17:02.
+    Ostrzeżenie Apple: build z SDK iOS 26.5; od kwietnia 2027 wymagany
+    Xcode 27 / SDK iOS 27.
+  - Dalej: przetworzenie w TestFlight → test wg planu (Profil → Powiadomienia,
+    Diagnostyka „Push iPhone (Firebase)”, piaskownica, push tylko do siebie)
+    → wersja 1.1.3 → Add for Review.
 - Repo: powłoka z Firebase Messaging (AppDelegate.swift, PushNotifications.swift,
   WebView.swift), strona 1.0.56 zgłasza token FCM panelowi (transport "fcm").
 - `ios/src/Booksero/GoogleService-Info.plist` w repo to WZÓR szablonu — przed
@@ -13,6 +29,17 @@ Stan na 2026-12-10.
   identyfikator com.booksero.app z Push Notifications, klucz APNs 3GN8S2RVJF
   w Firebase. Test przez TestFlight (produkcyjne APNs), nie z Xcode na kablu.
 
+## PLANY (iOS)
+- **Firebase przez Swift Package Manager zamiast CocoaPods.** `pod install`
+  (2026-12-10) ostrzega: FirebaseCore przez CocoaPods wycofany, nowe wersje
+  Firebase po październiku 2026 tylko przez SPM. Przenieść Firebase/Messaging
+  do SPM (usunąć Podfile i Pods, pracować na .xcodeproj) — przed następną
+  potrzebną aktualizacją Firebase.
+- **Xcode 27 / SDK iOS 27 przed kwietniem 2027.** Apple przy wysyłce 1.1.3
+  ostrzegł, że od kwietnia 2027 buildy muszą być z Xcode 27 (SDK iOS 27).
+  Pierwsza wersja wysyłana po tej dacie musi być zbudowana nowym Xcode.
+- Drobne ostrzeżenia buildu do sprzątnięcia przy okazji: zestaw ikon
+  (skale 4x/8x), porównanie WKFrameInfo z nil w WebView.swift.
 
 ## WYSŁANE DO RECENZJI — 2026-10-22, wersja 1.1.2 (5)
 - 1.1.1 (sama lista CFBundleLocalizations) NIE zmieniła wiersza „Języki”
