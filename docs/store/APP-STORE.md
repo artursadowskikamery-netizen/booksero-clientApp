@@ -1,6 +1,20 @@
 # Booksero w App Store (iOS) — stan i plan
 
-Stan na 2026-12-10.
+Stan na 2026-12-23.
+
+## W PRZYGOTOWANIU — wersja 1.1.4 (7): ankieta wiekowa Apple
+- Po co: nowe pytania ankiety wiekowej (Shared Location, Dating and
+  Relationships) wchodzą dopiero z następną wersją. Szkic 1.1.4 w App Store
+  Connect już jest (nie zakładać drugiego); dostępność 172 kraje (bez Chin
+  kontynentalnych, Rosji, Białorusi).
+- Repo: tylko wersja 1.1.4 / build 7, bez zmian w kodzie.
+- Termin: do recenzji najpóźniej 4.01.2027, w sklepie przed 12.01.2027.
+  Testy końcowe dopiero po przeprowadzce panelu do Europy (25.12.2026).
+- Aplikacja łączy się tylko z https://booktago.app (Replit „Klient App”);
+  ten serwer woła panel adresem z sekretu BOOKSERO_API_BASE — po przeprowadzce
+  panelu sprawdzić/zmienić ten sekret, nowy build iOS niepotrzebny.
+- NIE klikać Add for Review bez zgody Artura.
+
 
 ## WYSŁANE DO RECENZJI — 2026-12-10 18:14, wersja 1.1.3 (6): push przez Firebase (publikacja 210, PLAN 145)
 - STAN 18:14: App Store Connect „Waiting for Review”. What's New w 8 językach

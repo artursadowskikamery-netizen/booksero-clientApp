@@ -9,6 +9,19 @@ Data w formacie RRRR-MM-DD.
 
 ---
 
+## [iOS 1.1.4 (7)] — 2026-12-23 — wersja pod nową ankietę wiekową Apple
+
+- Bez zmian w działaniu: tylko numer wersji 1.1.4 i build 7 (wyżej niż 1.1.3 (6)).
+  Apple przyjmuje nowe odpowiedzi ankiety wiekowej (Shared Location = No,
+  Dating and Relationships = No, 4+) dopiero z następną wersją aplikacji.
+- Sprawdzenie ankiety z kodem (2026-12-23): brak dostępu do lokalizacji
+  (żadnego geolocation/CoreLocation, brak NSLocation… w Info.plist), brak
+  funkcji randkowych, brak wiadomości między użytkownikami (skrzynka
+  powiadomień tylko od salonu, bez odpowiedzi), brak publicznych treści
+  użytkowników (opinie nie są wyświetlane w aplikacji, brak wgrywania zdjęć),
+  brak reklam i płatnych promocji (promocje to oferty salonu we własnej
+  aplikacji). Odpowiedzi „No” zgadzają się z kodem.
+
 ## [1.0.58] — 2026-12-10 — kod QR „Zaproś klientki” prowadzi do pobrania aplikacji (PLAN 1703 / publikacja 214)
 
 - Adresy z panelu `booktago.app/salon/<ID>?qr=1` i `booktago.app/t/<tenant>?qr=1`
