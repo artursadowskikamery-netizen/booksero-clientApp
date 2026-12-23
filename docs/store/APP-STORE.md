@@ -9,7 +9,12 @@ Stan na 2026-12-23.
   kontynentalnych, Rosji, Białorusi).
 - Repo: tylko wersja 1.1.4 / build 7, bez zmian w kodzie.
 - Termin: do recenzji najpóźniej 4.01.2027, w sklepie przed 12.01.2027.
-  Testy końcowe dopiero po przeprowadzce panelu do Europy (25.12.2026).
+  Przeprowadzka panelu i bazy do Europy zrobiona 22.12.2026 rano — budowa
+  i testy od 23.12.2026 (decyzja Artura 23.12, 10:48: bez dodatkowych poprawek;
+  Xcode 26 wystarcza, SDK iOS 27 wymagane od kwietnia 2027).
+- Sprawdzenie odczytem 23.12: booktago.app odpowiada (/api/health 200,
+  wersja strony 1.0.58), łączy się z panelem (entry-capabilities 200,
+  resolve vivimassage-zory → salonId), apple-app-site-association OK.
 - Aplikacja łączy się tylko z https://booktago.app (Replit „Klient App”);
   ten serwer woła panel adresem z sekretu BOOKSERO_API_BASE — po przeprowadzce
   panelu sprawdzić/zmienić ten sekret, nowy build iOS niepotrzebny.
