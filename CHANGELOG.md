@@ -27,6 +27,10 @@ Data w formacie RRRR-MM-DD.
 - Logika: `lib/passwordSearch.ts` + testy; teksty `landing.pickMatch` ×16.
 - Powłoki iOS i Android ładują booktago.app, więc zmiana trafia do obecnych
   wersji ze sklepów bez nowego buildu.
+- **Włączone 2026-12-30:** panel, publikacja 268, zwraca `passwordSearch: true`.
+  Sprawdzone na booktago.app: „vivi” → 3 salony, „vivimassage” → 2,
+  „viviestetic” i „vivimassage zory” otwierają salon od razu, „viv” i „zory”
+  → „Nie znaleziono”.
 
 ## [iOS 1.1.4 (7)] — 2026-12-23 — wersja pod nową ankietę wiekową Apple
 
