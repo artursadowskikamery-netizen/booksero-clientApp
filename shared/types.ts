@@ -346,6 +346,19 @@ export interface ConsentsState {
 export interface EntryCapabilities {
   password: boolean;
   phoneFind: boolean;
+  // 1.0.59: panel umie podać lokalizacje, których nazwa ZACZYNA SIĘ od wpisu
+  // („vivimassage” → Żory i Pniówek). Bez tego aplikacja nie pyta o listę.
+  passwordSearch?: boolean;
+}
+
+// Jedna pozycja listy „pasujące salony” — lokalizacje mogą być z różnych firm.
+export interface SalonMatch {
+  tenantId: string;
+  tenantName: string;
+  salonId: string;
+  name: string;
+  city?: string | null;
+  logo?: string | null;
 }
 
 // Trafienie hasłem salonu — firma + lokalizacje, które to hasło noszą.

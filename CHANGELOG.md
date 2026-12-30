@@ -9,6 +9,25 @@ Data w formacie RRRR-MM-DD.
 
 ---
 
+## [1.0.59] — 2026-12-30 — niepełna nazwa salonu pokazuje listę pasujących lokalizacji
+
+- Ekran „Znajdź swój salon”: gdy wpis nie jest pełną nazwą (hasłem) ani
+  adresem wizytówki, aplikacja pyta panel o lokalizacje, których nazwa
+  **zaczyna się** od wpisu (`GET /api/app/password/search` → panel
+  `/api/public/app/password/search`). Jedna pasuje → od razu otwiera;
+  kilka → lista „Pasujące salony — wybierz swój” (nazwa + miasto), tapnięcie
+  działa jak pełna nazwa; nic → „Nie znaleziono” jak dotąd.
+- Minimum 4 znaki po normalizacji (bez wielkości liter, polskich znaków,
+  spacji). Tylko z pola tekstowego, nie ze skanu QR. Numer telefonu ma
+  pierwszeństwo bez zmian.
+- Włącza się dopiero, gdy panel zgłosi `passwordSearch: true`
+  w `/api/public/app/entry-capabilities`. Do tego czasu działanie jak w 1.0.58.
+- Zmienia decyzję z 2026-09-05 („żadnej listy salonów”), decyzja właściciela
+  z 2026-12-30. Wyszukiwania w trakcie pisania nadal nie ma.
+- Logika: `lib/passwordSearch.ts` + testy; teksty `landing.pickMatch` ×16.
+- Powłoki iOS i Android ładują booktago.app, więc zmiana trafia do obecnych
+  wersji ze sklepów bez nowego buildu.
+
 ## [iOS 1.1.4 (7)] — 2026-12-23 — wersja pod nową ankietę wiekową Apple
 
 - Bez zmian w działaniu: tylko numer wersji 1.1.4 i build 7 (wyżej niż 1.1.3 (6)).

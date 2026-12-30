@@ -14,7 +14,8 @@ import { loadEntryCountry, saveEntryCountry, ENTRY_COUNTRIES } from "../lib/entr
 import { countryFlagEmoji } from "@shared/phone";
 import QrScanner from "../components/QrScanner";
 import PhoneEntry from "../components/PhoneEntry";
-import type { EntryCapabilities, EntryMethod } from "@shared/types";
+import { decyzjaWyszukiwania, wartoSzukac } from "../lib/passwordSearch";
+import type { EntryCapabilities, EntryMethod, SalonMatch } from "@shared/types";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -41,9 +42,12 @@ function wyglądaJakNumer(v: string): boolean {
 //      wizytówki i kody sieci.
 // Kraj (hasła są unikalne w obrębie kraju, numer trzeba umieć odczytać)
 // bierze się z telefonu i siedzi w jednej drobnej linijce „🇵🇱 PL · zmień".
-// Celowo NIE MA tu wyszukiwarki ani listy salonów: każde podpowiadanie po
-// nazwie jest katalogiem, a katalog pozwala konkurencji wypisać klientów
-// Booktago. Z tego ekranu nie da się niczego wypisać ani policzyć.
+// Nadal NIE MA tu wyszukiwarki ani podpowiadania w trakcie pisania: każde
+// podpowiadanie po nazwie jest katalogiem, a katalog pozwala konkurencji
+// wypisać klientów Booktago. WYJĄTEK od 1.0.59 (decyzja właściciela
+// 2026-12-30): po zatwierdzeniu wpisu, który nie jest pełną nazwą, pokazujemy
+// lokalizacje, których nazwa ZACZYNA SIĘ od wpisu (min. 4 znaki). Dopasowanie,
+// limit wyników i limity zapytań są w panelu, patrz lib/passwordSearch.ts.
 export default function Landing() {
   const [, navigate] = useLocation();
   const [value, setValue] = useState("");
@@ -65,6 +69,8 @@ export default function Landing() {
   // Numer w formacie międzynarodowym, gdy klientka weszła numerem — pole
   // zamienia się wtedy w krok „kod z SMS".
   const [phoneFlow, setPhoneFlow] = useState<string | null>(null);
+  // Lista „pasujące salony” po niepełnej nazwie (1.0.59). null = nie pokazujemy.
+  const [matches, setMatches] = useState<SalonMatch[] | null>(null);
   // Co panel już umie. Domyślnie nic — wtedy ekran działa jak dotychczas
   // (pole = adres wizytówki). Po wdrożeniu panelu włącza się samo.
   const [caps, setCaps] = useState<EntryCapabilities>({ password: false, phoneFind: false });
@@ -81,7 +87,11 @@ export default function Landing() {
     let alive = true;
     api
       .entryCapabilities()
-      .then((c) => alive && setCaps({ password: c?.password === true, phoneFind: c?.phoneFind === true }))
+      .then(
+        (c) =>
+          alive &&
+          setCaps({ password: c?.password === true, phoneFind: c?.phoneFind === true, passwordSearch: c?.passwordSearch === true }),
+      )
       .catch(() => {});
     return () => {
       alive = false;
@@ -100,6 +110,7 @@ export default function Landing() {
     const v = raw.trim();
     if (!v) return;
     setMsg("");
+    setMatches(null);
     if (v.toLowerCase().startsWith("t:")) {
       navigate(`/t/${v.slice(2)}?via=${method}`);
       return;
@@ -153,9 +164,41 @@ export default function Landing() {
         }
       }
       // 2. Dawny adres wizytówki (slug) — działa dalej, po cichu.
-      const { salonId } = await api.resolveSlug(v.toLowerCase());
-      void api.entryEvent(method, { salonId });
-      navigate(`/salon/${salonId}`);
+      try {
+        const { salonId } = await api.resolveSlug(v.toLowerCase());
+        void api.entryEvent(method, { salonId });
+        navigate(`/salon/${salonId}`);
+        return;
+      } catch (e) {
+        // 404 = nie ma takiego adresu → próbujemy niepełnej nazwy. Awaria
+        // serwera idzie do wspólnej obsługi niżej.
+        if (!(e instanceof ApiError) || e.status >= 500) throw e;
+      }
+      // 3. NIEPEŁNA NAZWA (1.0.59): „vivimassage” → Żory i Pniówek do wyboru.
+      //    Tylko z pola tekstowego (nie ze skanu QR) i tylko, gdy panel to umie.
+      if (caps.password && caps.passwordSearch && method === "password" && wartoSzukac(v)) {
+        try {
+          const r = await api.passwordSearch(v, country);
+          const d = decyzjaWyszukiwania(r?.salons);
+          if (d.kind === "open") {
+            void api.entryEvent(method, { salonId: d.salon.salonId, tenantId: d.salon.tenantId });
+            navigate(`/salon/${d.salon.salonId}`);
+            return;
+          }
+          if (d.kind === "pick") {
+            setMatches(d.salons);
+            return;
+          }
+        } catch (e) {
+          if (!(e instanceof ApiError)) throw e;
+          if (e.status === 429 || e.status >= 500) {
+            setMsg(e.message);
+            return;
+          }
+          // 404 = nic nie pasuje (albo wpis zbyt ogólny) → „Nie znaleziono”.
+        }
+      }
+      setMsg(t("landing.notFound"));
     } catch (e) {
       // Awaria połączenia (5xx) to NIE „nie znaleziono" — mówimy prawdę,
       // żeby klientka nie sprawdzała nazwy w salonie, gdy padła sieć.
@@ -172,6 +215,7 @@ export default function Landing() {
     const v = value.trim();
     if (!v) return;
     setMsg("");
+    setMatches(null);
     if (phoneFind && wyglądaJakNumer(v)) {
       const parsed = parsePhoneNumberFromString(v, country as CountryCode);
       if (!parsed?.isValid()) {
@@ -330,7 +374,10 @@ export default function Landing() {
             name="booksero-entry"
             id="booksero-entry"
             value={value}
-            onChange={(e) => setValue(e.target.value)}
+            onChange={(e) => {
+              setValue(e.target.value);
+              if (matches) setMatches(null);
+            }}
             onKeyDown={(e) => e.key === "Enter" && go()}
             placeholder={phoneFind ? t("landing.placeholderBoth") : t("landing.placeholder")}
             autoComplete="off"
@@ -384,6 +431,38 @@ export default function Landing() {
           )}
 
           {msg && <p className="text-xs text-red-400 mt-3">{msg}</p>}
+
+          {/* Pasujące salony po niepełnej nazwie (1.0.59). Tapnięcie = to samo,
+              co wpisanie pełnej nazwy tej lokalizacji. */}
+          {matches && matches.length > 1 && (
+            <div className="mt-4">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-muted mb-2">{t("landing.pickMatch")}</p>
+              <div className="rounded-2xl border border-line bg-surface divide-y divide-line overflow-hidden">
+                {matches.map((s) => (
+                  <button
+                    key={s.salonId}
+                    onClick={() => {
+                      void api.entryEvent("password", { salonId: s.salonId, tenantId: s.tenantId });
+                      navigate(`/salon/${s.salonId}`);
+                    }}
+                    className="w-full flex items-center gap-3 p-3 text-left"
+                  >
+                    {s.logo ? (
+                      <img src={s.logo} alt="" className="w-9 h-9 rounded-xl object-cover shrink-0" />
+                    ) : (
+                      <span className="w-9 h-9 rounded-xl bg-brand text-brand-contrast grid place-items-center font-extrabold shrink-0">
+                        {Array.from(s.name.trim())[0]?.toUpperCase() || "S"}
+                      </span>
+                    )}
+                    <span className="min-w-0">
+                      <span className="block text-sm font-bold truncate">{s.name}</span>
+                      {s.city && <span className="block text-xs text-muted truncate">{s.city}</span>}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </>
       )}
 

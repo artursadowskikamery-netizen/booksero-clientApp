@@ -97,12 +97,12 @@ export function registerRoutes(app: Express) {
   // → false/false, ZAWSZE ze statusem 200: aplikacja ma wtedy działać jak
   // dotychczas, a nie pokazywać błąd. Wynik trzymamy 5 minut — ten punkt woła
   // każdy zimny start, a zmienia się raz na wdrożenie panelu.
-  let capsCache: { at: number; data: { password: boolean; phoneFind: boolean } } | null = null;
+  let capsCache: { at: number; data: { password: boolean; phoneFind: boolean; passwordSearch: boolean } } | null = null;
   app.get("/api/app/entry-capabilities", async (req, res) => {
     if (capsCache && Date.now() - capsCache.at < 5 * 60_000) return res.json(capsCache.data);
     const r = await bookseroGet(`/api/public/app/entry-capabilities`, loc(req));
     const d = (r.ok && r.data && typeof r.data === "object" ? r.data : {}) as Record<string, unknown>;
-    const data = { password: d.password === true, phoneFind: d.phoneFind === true };
+    const data = { password: d.password === true, phoneFind: d.phoneFind === true, passwordSearch: d.passwordSearch === true };
     // Niepowodzenie też zapamiętujemy — krócej (1 min), żeby nie młócić panelu,
     // ale i nie czekać 5 minut po jego wdrożeniu.
     capsCache = { at: r.ok ? Date.now() : Date.now() - 4 * 60_000, data };
@@ -116,6 +116,17 @@ export function registerRoutes(app: Express) {
       country: String(req.query.country || ""),
     }).toString();
     relay(res, await bookseroGet(`/api/public/app/password?${q}`, loc(req)));
+  });
+
+  // Niepełna nazwa salonu → lista lokalizacji (1.0.59). Dopasowanie (początek
+  // nazwy, min. 4 znaki, tylko lokalizacje z „Wejściem nazwą salonu”) i limity
+  // robi panel. Aplikacja pyta tylko, gdy panel zgłasza `passwordSearch: true`.
+  app.get("/api/app/password/search", async (req, res) => {
+    const q = new URLSearchParams({
+      q: String(req.query.q || ""),
+      country: String(req.query.country || ""),
+    }).toString();
+    relay(res, await bookseroGet(`/api/public/app/password/search?${q}`, loc(req)));
   });
 
   // Licznik wejść (którędy klientka weszła) — osobny punkt panelu, bez tokenu.

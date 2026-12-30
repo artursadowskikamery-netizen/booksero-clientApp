@@ -4,7 +4,7 @@ import type {
   Tenant, SalonPublic, Category, Service, StaffMember, TeamMember, Review, Slot,
   BookingRequest, BookingResult, ClientMe, ClientAppointment, LoyaltyState, ReferralsState,
   ClientCodesState, ClientNotification, ConsentsState, ConsentType,
-  EntryCapabilities, PasswordHit, FindResult, EntryMethod,
+  EntryCapabilities, PasswordHit, SalonMatch, FindResult, EntryMethod,
 } from "@shared/types";
 
 export class ApiError extends Error {
@@ -186,6 +186,9 @@ export const api = {
   // Hasło salonu: dopasowanie DOKŁADNE po stronie panelu, w obrębie kraju.
   passwordLookup: (q: string, country: string) =>
     req<PasswordHit>(`/api/app/password?q=${encodeURIComponent(q)}&country=${encodeURIComponent(country)}`),
+  // Niepełna nazwa salonu → lokalizacje, których nazwa zaczyna się od wpisu.
+  passwordSearch: (q: string, country: string) =>
+    req<{ salons: SalonMatch[] }>(`/api/app/password/search?q=${encodeURIComponent(q)}&country=${encodeURIComponent(country)}`),
   // „Masz już u nas kartotekę?" — jeden SMS: lista firm z kartoteką + wejście.
   findRequest: (phone: string) =>
     req<{ ok: boolean; retryAfter?: number }>(`/api/client-auth/find/request`, {
