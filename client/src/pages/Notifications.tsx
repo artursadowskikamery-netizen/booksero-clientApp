@@ -5,7 +5,7 @@ import { ChevronLeft, CheckCheck, BellOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../lib/api";
 import { setAppBadgeCount, disablePushOnLogout } from "../lib/push";
-import { isLoggedIn, clearToken } from "../lib/auth";
+import { isLoggedIn, endSession } from "../lib/auth";
 import BottomNav from "../components/BottomNav";
 import type { ClientNotification } from "@shared/types";
 
@@ -39,8 +39,8 @@ export default function Notifications() {
       if (r.items.length < PAGE) setDone(true);
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) {
-        clearToken();
-        void disablePushOnLogout(); // urządzenie nie może dostawać pushy poprzedniego konta
+        // urządzenie bez żadnej sesji nie może dostawać pushy poprzedniego konta
+        if (!endSession(e.token)) void disablePushOnLogout();
         navigate(`/salon/${salonId}/login`);
         return;
       }

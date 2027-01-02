@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { Download, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { isLoggedIn } from "../lib/auth";
+import { czytaj, zapisz } from "../lib/pamiec";
 import {
   APP_STORE_URL,
   GOOGLE_PLAY_URL,
@@ -29,7 +30,7 @@ function bip(): Bip | null {
 }
 
 function dismissed(): boolean {
-  const ts = Number(localStorage.getItem(DISMISS_KEY) || 0);
+  const ts = Number(czytaj(DISMISS_KEY) || 0);
   return ts > 0 && Date.now() - ts < DISMISS_DAYS * 24 * 60 * 60 * 1000;
 }
 
@@ -48,7 +49,7 @@ export default function InstallBanner() {
 
   if (hidden || isStandalone() || isStoreApp()) return null;
   if (!isLoggedIn()) return null;
-  if (localStorage.getItem(INSTALLED_KEY)) return null;
+  if (czytaj(INSTALLED_KEY)) return null;
   if (dismissed()) return null;
   // Baner nie może zasłaniać logowania/rezerwacji — nie pokazujemy go tam.
   if (loc === "/" || loc.endsWith("/login") || loc.endsWith("/book")) return null;
@@ -60,7 +61,7 @@ export default function InstallBanner() {
   if (!ios && !android && !canPrompt) return null;
 
   const close = () => {
-    localStorage.setItem(DISMISS_KEY, String(Date.now()));
+    zapisz(DISMISS_KEY, String(Date.now()));
     setHidden(true);
   };
 

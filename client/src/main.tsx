@@ -4,9 +4,13 @@ import "./lib/i18n";
 import "./index.css";
 import { applyAccent, loadAccent } from "./lib/themes";
 import { checkForUpdate, applyUpdate } from "./lib/version";
+import { pamiecTrwala, zapisz } from "./lib/pamiec";
+import { miejsce, ustawKontekst } from "./lib/kontekst";
+import { isStandalone, isStoreApp } from "./lib/push";
 
 // Zawsze ciemna szata + przywrócenie akcentu salonu z poprzedniej wizyty.
 applyAccent(loadAccent());
+ustawKontekst(miejsce({ sklep: isStoreApp(), ikonka: isStandalone(), ua: navigator.userAgent || "" }), pamiecTrwala());
 
 createRoot(document.getElementById("root")!).render(<App />);
 
@@ -43,7 +47,7 @@ window.addEventListener("beforeinstallprompt", (e) => {
   window.dispatchEvent(new Event("bip-ready"));
 });
 window.addEventListener("appinstalled", () => {
-  localStorage.setItem("booksero_installed", "1");
+  zapisz("booksero_installed", "1");
   (window as unknown as { __bipEvent?: Event | null }).__bipEvent = null;
   window.dispatchEvent(new Event("bip-ready"));
 });

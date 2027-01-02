@@ -97,12 +97,12 @@ export function registerRoutes(app: Express) {
   // → false/false, ZAWSZE ze statusem 200: aplikacja ma wtedy działać jak
   // dotychczas, a nie pokazywać błąd. Wynik trzymamy 5 minut — ten punkt woła
   // każdy zimny start, a zmienia się raz na wdrożenie panelu.
-  let capsCache: { at: number; data: { password: boolean; phoneFind: boolean; passwordSearch: boolean } } | null = null;
+  let capsCache: { at: number; data: { password: boolean; phoneFind: boolean; passwordSearch: boolean; sharedCodes: boolean } } | null = null;
   app.get("/api/app/entry-capabilities", async (req, res) => {
     if (capsCache && Date.now() - capsCache.at < 5 * 60_000) return res.json(capsCache.data);
     const r = await bookseroGet(`/api/public/app/entry-capabilities`, loc(req));
     const d = (r.ok && r.data && typeof r.data === "object" ? r.data : {}) as Record<string, unknown>;
-    const data = { password: d.password === true, phoneFind: d.phoneFind === true, passwordSearch: d.passwordSearch === true };
+    const data = { password: d.password === true, phoneFind: d.phoneFind === true, passwordSearch: d.passwordSearch === true, sharedCodes: d.sharedCodes === true };
     // Niepowodzenie też zapamiętujemy — krócej (1 min), żeby nie młócić panelu,
     // ale i nie czekać 5 minut po jego wdrożeniu.
     capsCache = { at: r.ok ? Date.now() : Date.now() - 4 * 60_000, data };
@@ -146,19 +146,26 @@ export function registerRoutes(app: Express) {
     return WEBOTP_HOSTY.has(h) ? { "X-Webotp-Host": h } : {};
   };
 
+  // Skąd klientka się loguje (ikonka, przeglądarka, okno w Messengerze, zablokowana pamięć) — panel dopisuje to do linii
+  // logu przy udanym logowaniu. Tylko wartości z listy; bez danych osoby.
+  const kontekst = (req: Request): Record<string, string> => {
+    const k = String(req.headers["x-app-kontekst"] || "");
+    return /^(ikonka|przegladarka|okno-w-aplikacji|sklep)-(pamiec|bez-pamieci)$/.test(k) ? { "X-App-Kontekst": k } : {};
+  };
+
   // „Masz już u nas kartotekę?" — SMS → lista firm → wejście bez drugiego SMS-a.
   app.post("/api/client-auth/find/request", async (req, res) =>
     relay(res, await bookseroPost(`/api/public/client-auth/find/request`, req.body ?? {}, loc(req), webotp(req))));
   app.post("/api/client-auth/find/verify", async (req, res) =>
     relay(res, await bookseroPost(`/api/public/client-auth/find/verify`, req.body ?? {}, loc(req))));
   app.post("/api/client-auth/find/enter", async (req, res) =>
-    relay(res, await bookseroPost(`/api/public/client-auth/find/enter`, req.body ?? {}, loc(req))));
+    relay(res, await bookseroPost(`/api/public/client-auth/find/enter`, req.body ?? {}, loc(req), kontekst(req))));
 
   app.post("/api/client-auth/request-code", async (req, res) =>
     relay(res, await bookseroPost(`/api/public/client-auth/request-code`, req.body, loc(req), webotp(req))));
 
   app.post("/api/client-auth/verify", async (req, res) =>
-    relay(res, await bookseroPost(`/api/public/client-auth/verify`, req.body, loc(req))));
+    relay(res, await bookseroPost(`/api/public/client-auth/verify`, req.body, loc(req), kontekst(req))));
 
   app.get("/api/client/me", async (req, res) =>
     relay(res, await bookseroGet(`/api/public/client/me`, loc(req), auth(req))));

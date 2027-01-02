@@ -7,6 +7,7 @@ import { api, ApiError } from "../lib/api";
 import { setToken, rememberSession } from "../lib/auth";
 import { saveRecentSalon } from "../lib/recentSalons";
 import { autoRejoinPush, sendInstallSignalOnce } from "../lib/push";
+import { odstep, opuscKrok, sekundDoPonowienia, usunKrok, wczytajKrok, zapiszKrok } from "../lib/krokKodu";
 import type { FindResult } from "@shared/types";
 
 // WEJŚCIE NUMEREM TELEFONU — krok „kod z SMS" i wybór salonu.
@@ -16,10 +17,11 @@ import type { FindResult } from "@shared/types";
 // międzynarodowym. Komponent od razu wysyła kod i pokazuje pole na kod;
 // klientka nie ma drugiego formularza do wypełniania.
 //
-// Odpowiedź na wpisany numer jest ZAWSZE taka sama (nawet gdy numeru nie ma),
-// więc ekran po wysłaniu od razu przewiduje „kod nie przyszedł" — inaczej
-// ścieżka wyglądałaby na zepsutą dokładnie dla tych, dla których nie jest
-// przeznaczona.
+// Panel nie mówi, czy numer jest w czyjejś kartotece (inaczej każdy mógłby to
+// sprawdzić), więc ekran też nie obiecuje SMS-a: mówi „jeśli numer jest
+// w kartotece" i od razu pokazuje drogę dalej — wejście przez salon. To, co
+// od kartotek nie zależy (za krótki numer, kraj bez SMS-ów, za dużo próśb),
+// panel podaje wprost w `powod` i `message`.
 export default function PhoneEntry({ phone, onBack }: { phone: string; onBack: () => void }) {
   const [, navigate] = useLocation();
   const { t } = useTranslation();
@@ -28,6 +30,8 @@ export default function PhoneEntry({ phone, onBack }: { phone: string; onBack: (
   const [stage, setStage] = useState<"code" | "pick">("code");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  // Powód od panelu, że SMS nie wyjdzie. `koniec`: z tym numerem kodu nie będzie, więc pole na kod znika.
+  const [odmowa, setOdmowa] = useState<{ tekst: string; koniec: boolean } | null>(null);
   const [otpRound, setOtpRound] = useState(0);
   const [cooldown, setCooldown] = useState(0);
   const [found, setFound] = useState<FindResult | null>(null);
@@ -35,8 +39,15 @@ export default function PhoneEntry({ phone, onBack }: { phone: string; onBack: (
   const ladny = parsePhoneNumberFromString(phone)?.formatInternational() ?? phone;
 
   // Pierwszy SMS idzie od razu po wejściu w ten krok.
+  // Wyjątek: kod na ten numer już wyszedł (przeładowana strona, powrót z Wiadomości) — wtedy tylko pole na kod, bez drugiego SMS-a.
   useEffect(() => {
-    void sendCode();
+    const k = wczytajKrok();
+    const czekamy = k && k.gdzie === "numer" && k.phone === phone ? k : null;
+    if (czekamy && (czekamy.aktywny || sekundDoPonowienia(czekamy) > 0)) {
+      zapiszKrok("numer", phone, sekundDoPonowienia(czekamy), Date.now(), czekamy.wyslano);
+      setCooldown(sekundDoPonowienia(czekamy));
+    } else void sendCode();
+    return opuscKrok; // wyjście z ekranu (przeładowanie strony tego nie woła)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phone]);
 
@@ -87,12 +98,21 @@ export default function PhoneEntry({ phone, onBack }: { phone: string; onBack: (
   async function sendCode() {
     if (cooldown > 0) return;
     setErr("");
+    setOdmowa(null);
     setBusy(true);
     try {
       const r = await api.findRequest(phone);
       // Pola NIE czyścimy: gdy SMS wyprzedzi odpowiedź serwera, kod z WebOTP
       // już tu jest — wyczyszczenie skasowałoby go klientce sprzed nosa.
-      setCooldown(typeof r?.retryAfter === "number" && r.retryAfter > 0 ? r.retryAfter : 60);
+      const sek = odstep(r?.retryAfter);
+      const koniec = r?.powod === "numer" || r?.powod === "kraj";
+      if (r?.powod && r.message) setOdmowa({ tekst: r.message, koniec });
+      if (koniec) usunKrok();
+      else {
+        setCooldown(sek);
+        // Po odmowie z limitu wcześniejszy kod dalej działa — jego czasu nie przedłużamy.
+        zapiszKrok("numer", phone, sek, Date.now(), r?.powod ? wczytajKrok()?.wyslano : undefined);
+      }
     } catch (e) {
       if (e instanceof ApiError && e.status === 429 && e.retryAfter) setCooldown(e.retryAfter);
       else setErr((e as Error).message);
@@ -128,6 +148,7 @@ export default function PhoneEntry({ phone, onBack }: { phone: string; onBack: (
     setBusy(true);
     try {
       const { token } = await api.findEnter(r.ticket, tenantId, salonId);
+      usunKrok();
       const firma = r.tenants.find((tn) => tn.tenantId === tenantId);
       setToken(token, tenantId, firma?.tenantName ?? null);
       autoRejoinPush();
@@ -167,9 +188,16 @@ export default function PhoneEntry({ phone, onBack }: { phone: string; onBack: (
 
   return (
     <div>
-      {stage === "code" && (
+      {stage === "code" && odmowa?.koniec && (
         <>
-          <p className="text-sm text-ink-2 mb-3">{t("landing.codeSentTo", { phone: ladny })}</p>
+          <p role="alert" className="text-sm text-ink-2 mb-3">{odmowa.tekst}</p>
+          <button className="btn-primary" onClick={onBack}>{t("landing.changeNumber")}</button>
+        </>
+      )}
+
+      {stage === "code" && !odmowa?.koniec && (
+        <>
+          <p role={odmowa ? "alert" : undefined} className="text-sm text-ink-2 mb-3">{odmowa ? odmowa.tekst : t("landing.codeSentTo", { phone: ladny })}</p>
           <label className="text-[11px] font-bold text-ink-2">{t("auth.code")}</label>
           <input
             type="text"
@@ -217,6 +245,7 @@ export default function PhoneEntry({ phone, onBack }: { phone: string; onBack: (
           </div>
           {/* Zawsze widoczne — odpowiedź serwera nie mówi, czy numer istnieje. */}
           <p className="text-xs text-muted mt-1">{t("landing.codeNotArrived")}</p>
+          <button className="text-sm text-brand font-semibold py-2" disabled={busy} onClick={onBack}>{t("landing.viaSalon")}</button>
         </>
       )}
 

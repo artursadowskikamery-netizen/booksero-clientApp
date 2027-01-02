@@ -8,6 +8,8 @@ import { setToken, isLoggedInFor } from "../lib/auth";
 import { loadRef, clearRef } from "../lib/referral";
 import { autoRejoinPush, sendInstallSignalOnce } from "../lib/push";
 import { PhoneInput } from "../components/PhoneInput";
+import PamiecUwaga from "../components/PamiecUwaga";
+import { odstep, opuscKrok, sekundDoPonowienia, usunKrok, wczytajKrok, zapiszKrok } from "../lib/krokKodu";
 
 // Logowanie klienta: telefon → kod SMS → sesja (SPEC-logowanie-klienta).
 // Nowy numer: po poprawnym kodzie backend prosi o imię (422) i tworzy konto
@@ -18,21 +20,27 @@ export default function Login() {
   const [, navigate] = useLocation();
   const { t } = useTranslation();
 
-  const [phone, setPhone] = useState("");
-  const [phoneValid, setPhoneValid] = useState(false);
+  // Kod, o który klientka poprosiła w ostatnich 10 minutach: tutaj → od razu pole na kod, na ekranie startowym → ten sam numer.
+  const [krok] = useState(() => wczytajKrok());
+  const tutaj = krok?.gdzie === salonId && krok.aktywny ? krok : null;
+  const [phone, setPhone] = useState(krok?.phone ?? "");
+  const [phoneValid, setPhoneValid] = useState(!!krok);
   const [code, setCode] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
-  const [stage, setStage] = useState<"phone" | "code" | "name">("phone");
+  const [stage, setStage] = useState<"phone" | "code" | "name">(tutaj ? "code" : "phone");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   // Rośnie przy każdym wysłaniu kodu — uzbraja nasłuch WebOTP na NOWY SMS.
   const [codeNonce, setCodeNonce] = useState(0);
   // Sekundy do odblokowania po „Zbyt wiele prób" — żywy licznik MM:SS.
-  const [cooldown, setCooldown] = useState(0);
+  const [cooldown, setCooldown] = useState(tutaj ? sekundDoPonowienia(tutaj) : 0);
+  useEffect(() => opuscKrok, []); // wyjście z ekranu (przeładowanie strony tego nie woła)
 
   const salonQ = useQuery({ queryKey: ["salon", salonId], queryFn: () => api.salon(salonId), enabled: !!salonId });
   const tenantId = salonQ.data?.salon.tenantId ?? null;
+  // Kod z ekranu startowego (po samym numerze) działa też tutaj, gdy panel to umie — wtedy nie każemy brać drugiego SMS-a.
+  const capsQ = useQuery({ queryKey: ["entryCaps"], queryFn: () => api.entryCapabilities(), retry: false });
 
   // Już zalogowany w tej sieci → od razu do salonu.
   useEffect(() => {
@@ -79,7 +87,10 @@ export default function Login() {
     if (!tenantId || cooldown > 0) return;
     setErr(""); setBusy(true);
     try {
-      await api.requestLoginCode(tenantId, phone.trim(), salonId);
+      const r = await api.requestLoginCode(tenantId, phone.trim(), salonId);
+      const sek = odstep(r?.retryAfter); // jak po numerze: dwa kody w minucie to dwa SMS-y i pytanie, który wpisać
+      setCooldown(sek);
+      zapiszKrok(salonId, phone.trim(), sek);
       setStage("code");
       setCode("");
       setCodeNonce((n) => n + 1); // uzbrój nasłuch WebOTP na ten nowy SMS
@@ -112,6 +123,7 @@ export default function Login() {
         withName ? loadRef() : undefined,
       );
       if (withName) clearRef();
+      usunKrok();
       setToken(token, tenantId);
       // Konto ma powiadomienia „włączone" → dorejestruj to urządzenie po cichu.
       autoRejoinPush();
@@ -149,6 +161,7 @@ export default function Login() {
           <div className="rounded-xl bg-surface-2 p-3 text-sm text-muted mb-4">{t("common.soon")}</div>
         )}
 
+        <PamiecUwaga />
         <label className="text-[11px] font-bold text-ink-2">{t("auth.phone")}</label>
         <div className="mt-1.5 mb-4">
           <PhoneInput
@@ -163,6 +176,11 @@ export default function Login() {
         {stage === "phone" && (
           <button className="btn-primary" disabled={!phoneValid || !tenantId || busy || cooldown > 0} onClick={sendCode}>
             {cooldown > 0 ? t("auth.retryIn", { time: mmss(cooldown) }) : busy ? t("common.loading") : t("auth.sendCode")}
+          </button>
+        )}
+        {stage === "phone" && capsQ.data?.sharedCodes && (
+          <button className="w-full text-sm text-brand font-semibold py-3 disabled:opacity-50" disabled={!phoneValid || !tenantId || busy} onClick={() => { setErr(""); setStage("code"); }}>
+            {t("auth.haveCode")}
           </button>
         )}
 
@@ -215,6 +233,10 @@ export default function Login() {
             </button>
             <button className="w-full text-sm text-brand font-semibold py-3 disabled:opacity-50" disabled={busy || cooldown > 0} onClick={sendCode}>
               {cooldown > 0 ? t("auth.retryIn", { time: mmss(cooldown) }) : t("auth.resend")}
+            </button>
+            {/* SMS nie dochodzi, bo numer ma literówkę? Dotąd jedyną drogą było wyjście ze strony. */}
+            <button className="w-full text-sm text-muted font-semibold py-2" disabled={busy} onClick={() => { setErr(""); setCode(""); setStage("phone"); }}>
+              {t("landing.changeNumber")}
             </button>
           </>
         )}

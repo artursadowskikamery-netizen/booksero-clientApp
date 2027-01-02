@@ -10,6 +10,7 @@
 // drugiego SMS-a. Wylogowanie kończy WSZYSTKIE sesje: na cudzym telefonie
 // nie może zostać żadna.
 import { queryClient } from "./queryClient";
+import { czytaj, usun, zapisz } from "./pamiec";
 
 const KEY = "booksero_client_token";
 const TENANT_KEY = "booksero_client_tenant";
@@ -38,7 +39,7 @@ function forgetAccountData() {
 
 function readSessions(): Record<string, Sesja> {
   try {
-    const o = JSON.parse(localStorage.getItem(SESSIONS_KEY) || "{}");
+    const o = JSON.parse(czytaj(SESSIONS_KEY) || "{}");
     return o && typeof o === "object" && !Array.isArray(o) ? (o as Record<string, Sesja>) : {};
   } catch {
     return {};
@@ -46,27 +47,19 @@ function readSessions(): Record<string, Sesja> {
 }
 
 function writeSessions(m: Record<string, Sesja>) {
-  try {
-    localStorage.setItem(SESSIONS_KEY, JSON.stringify(m));
-  } catch { /* brak localStorage */ }
+  zapisz(SESSIONS_KEY, JSON.stringify(m));
 }
 
 export function getToken(): string | null {
-  try {
-    return localStorage.getItem(KEY);
-  } catch {
-    return null;
-  }
+  return czytaj(KEY);
 }
 
 // Ustawia sesję AKTYWNĄ (i dopisuje ją do sesji wszystkich firm).
 export function setToken(token: string, tenantId?: string | null, tenantName?: string | null) {
   const prev = getToken();
-  try {
-    localStorage.setItem(KEY, token);
-    if (tenantId) localStorage.setItem(TENANT_KEY, tenantId);
-    else localStorage.removeItem(TENANT_KEY);
-  } catch { /* brak localStorage */ }
+  zapisz(KEY, token);
+  if (tenantId) zapisz(TENANT_KEY, tenantId);
+  else usun(TENANT_KEY);
   if (tenantId) rememberSession(tenantId, token, tenantName);
   // Zmiana tożsamości (inny klient LUB przeskok do innej sieci) — pamięć
   // podręczna trzyma dane POPRZEDNIEGO konta (wizyty, punkty, powiadomienia).
@@ -98,22 +91,37 @@ export function listSessions(): { tenantId: string; name: string | null }[] {
 }
 
 export function getAuthTenant(): string | null {
-  try {
-    return localStorage.getItem(TENANT_KEY);
-  } catch {
-    return null;
-  }
+  return czytaj(TENANT_KEY);
 }
 
 // Wylogowanie = koniec WSZYSTKICH sesji na tym urządzeniu.
 export function clearToken() {
-  try {
-    localStorage.removeItem(KEY);
-    localStorage.removeItem(TENANT_KEY);
-    localStorage.removeItem(SESSIONS_KEY);
-  } catch { /* brak localStorage */ }
+  for (const k of [KEY, TENANT_KEY, SESSIONS_KEY]) usun(k);
   // Wylogowanie musi zabrać ze sobą dane konta z pamięci podręcznej.
   forgetAccountData();
+}
+
+// Serwer odrzucił JEDEN token (wygasł albo konto w tej firmie usunięto) — kończymy tylko tę sesję. Dotąd taka odpowiedź
+// wylogowywała ze WSZYSTKICH firm i klientka musiała prosić o kod także tam, gdzie sesja była dobra. Token bierzemy
+// z żądania, nie z bieżącego stanu: odpowiedź potrafi przyjść już po przełączeniu na drugą firmę.
+// Zwraca, czy na urządzeniu została jakakolwiek sesja (gdy nie — wołający wyrejestrowuje powiadomienia).
+export function endSession(token: string | null | undefined): boolean {
+  const m = readSessions();
+  if (token) {
+    for (const id of Object.keys(m)) if (m[id].token === token) delete m[id];
+    writeSessions(m);
+    if (getToken() === token) {
+      usun(KEY);
+      usun(TENANT_KEY);
+      forgetAccountData();
+    }
+  }
+  return !!getToken() || Object.keys(m).length > 0;
+}
+
+/** Jakakolwiek sesja na tym urządzeniu (aktywna albo zapamiętana innej firmy). */
+export function hasAnySession(): boolean {
+  return !!getToken() || Object.keys(readSessions()).length > 0;
 }
 
 export function isLoggedIn(): boolean {
@@ -136,10 +144,8 @@ export function isLoggedInFor(tenantId: string | null | undefined): boolean {
   if (active && (!saved || saved === tenantId)) return true;
   const other = readSessions()[tenantId]?.token;
   if (!other) return false;
-  try {
-    localStorage.setItem(KEY, other);
-    localStorage.setItem(TENANT_KEY, tenantId);
-  } catch { /* brak localStorage */ }
+  zapisz(KEY, other);
+  zapisz(TENANT_KEY, tenantId);
   if (active && active !== other) setTimeout(forgetAccountData, 0);
   return true;
 }

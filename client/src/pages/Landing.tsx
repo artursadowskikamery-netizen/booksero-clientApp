@@ -10,10 +10,15 @@ import { saveRef } from "../lib/referral";
 import { SUPPORTED_LANGS, LANG_LABELS } from "../lib/i18n";
 import { APP_VERSION } from "../lib/version";
 import { loadRecentSalons, removeRecentSalon, type RecentSalon } from "../lib/recentSalons";
+import { hasAnySession } from "../lib/auth";
+import { loadLastSalon } from "../lib/lastSalon";
+import { celStartu, pierwszyStart } from "../lib/start";
+import { wczytajKrok } from "../lib/krokKodu";
 import { loadEntryCountry, saveEntryCountry, ENTRY_COUNTRIES } from "../lib/entryCountry";
 import { countryFlagEmoji } from "@shared/phone";
 import QrScanner from "../components/QrScanner";
 import PhoneEntry from "../components/PhoneEntry";
+import PamiecUwaga from "../components/PamiecUwaga";
 import { decyzjaWyszukiwania, wartoSzukac } from "../lib/passwordSearch";
 import type { EntryCapabilities, EntryMethod, SalonMatch } from "@shared/types";
 
@@ -68,7 +73,9 @@ export default function Landing() {
   const [countryOpen, setCountryOpen] = useState(false);
   // Numer w formacie międzynarodowym, gdy klientka weszła numerem — pole
   // zamienia się wtedy w krok „kod z SMS".
-  const [phoneFlow, setPhoneFlow] = useState<string | null>(null);
+  // Start aplikacji (ikonka, sklep): trwająca sesja → ostatni salon; przerwane wpisywanie kodu → z powrotem do pola na kod.
+  const [cel] = useState(() => (pierwszyStart() ? celStartu({ krok: wczytajKrok(), sesja: hasAnySession(), ostatniSalon: loadLastSalon() }) : null));
+  const [phoneFlow, setPhoneFlow] = useState<string | null>(cel?.kind === "kod" ? cel.phone : null);
   // Lista „pasujące salony” po niepełnej nazwie (1.0.59). null = nie pokazujemy.
   const [matches, setMatches] = useState<SalonMatch[] | null>(null);
   // Co panel już umie. Domyślnie nic — wtedy ekran działa jak dotychczas
@@ -81,6 +88,11 @@ export default function Landing() {
   // (kolor salonu wraca dopiero na ekranach salonu).
   useEffect(() => {
     applyAccent(null);
+  }, []);
+
+  useEffect(() => {
+    if (cel?.kind === "przejdz") navigate(cel.path, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -277,6 +289,11 @@ export default function Landing() {
   // Kraj ma znaczenie tylko, gdy panel rozumie nazwy albo numer — inaczej
   // byłby pytaniem bez sensu.
   const showCountry = caps.password || phoneFind;
+  // Zalogowana klientka na ekranie startowym: numer nie jest jej do niczego potrzebny, a kosztowałby kolejny SMS.
+  const ostatniSalon = hasAnySession() ? loadLastSalon() : null;
+  const ostatniaNazwa = recent.find((s) => s.id === ostatniSalon)?.name;
+
+  if (cel?.kind === "przejdz") return null; // przekierowanie w efekcie wyżej — bez mignięcia ekranu startowego
 
   return (
     <div className="max-w-md mx-auto min-h-screen p-6 flex flex-col">
@@ -301,6 +318,15 @@ export default function Landing() {
 
       <h1 className="text-2xl font-extrabold tracking-tight mt-8">{t("landing.title")}</h1>
       <p className="text-sm text-muted mt-1 mb-5">{t("landing.scanHint")}</p>
+
+      {ostatniSalon && !phoneFlow && (
+        <div className="rounded-2xl border border-line bg-surface p-3 mb-5">
+          <p className="text-sm text-ink-2 mb-2">{t("landing.loggedIn")}</p>
+          <button className="btn-primary" onClick={() => navigate(`/salon/${ostatniSalon}`)}>
+            {t("landing.backToSalon")}{ostatniaNazwa ? `: ${ostatniaNazwa}` : ""}
+          </button>
+        </div>
+      )}
 
       <button className="btn-primary flex items-center justify-center gap-2" onClick={() => { setMsg(""); setScanning(true); }}>
         <QrCode size={17} /> {t("landing.qr")}
@@ -358,6 +384,7 @@ export default function Landing() {
         <span className="flex-1 h-px bg-line" />
       </div>
 
+      <PamiecUwaga />
       {phoneFlow ? (
         <PhoneEntry phone={phoneFlow} onBack={() => setPhoneFlow(null)} />
       ) : (

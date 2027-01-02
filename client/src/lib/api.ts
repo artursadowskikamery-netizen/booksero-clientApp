@@ -1,5 +1,6 @@
 import i18n from "./i18n";
 import { getToken } from "./auth";
+import { naglowekKontekstu } from "./kontekst";
 import type {
   Tenant, SalonPublic, Category, Service, StaffMember, TeamMember, Review, Slot,
   BookingRequest, BookingResult, ClientMe, ClientAppointment, LoyaltyState, ReferralsState,
@@ -9,13 +10,15 @@ import type {
 
 export class ApiError extends Error {
   // retryAfter: sekundy do odblokowania (limit prób) — do licznika w logowaniu.
-  constructor(public status: number, message: string, public retryAfter?: number) {
+  // token: sesja, z którą poszło żądanie — przy 401 kończymy TĘ sesję, nie wszystkie (lib/auth endSession).
+  constructor(public status: number, message: string, public retryAfter?: number, public token?: string | null) {
     super(message);
     this.name = "ApiError";
   }
 }
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getToken();
   const res = await fetch(path, {
     ...init,
     headers: {
@@ -25,7 +28,7 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
       // i odpowiadał własnym domyślnym — interfejs po angielsku, a SMS po
       // polsku. `resolvedLanguage` to język, w którym aplikacja NAPRAWDĘ mówi.
       "X-Locale": (i18n.resolvedLanguage || i18n.language || "pl").slice(0, 2),
-      ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init?.body ? { "Content-Type": "application/json" } : {}),
       ...(init?.headers || {}),
     },
@@ -41,7 +44,7 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       /* body nie-JSON */
     }
-    throw new ApiError(res.status, message, retryAfter);
+    throw new ApiError(res.status, message, retryAfter, token);
   }
   return (await res.json()) as T;
 }
@@ -87,7 +90,7 @@ export const api = {
   // ── Logowanie klienta (SMS) + self-service — SPEC-logowanie-klienta ──
   // salonId: kontekst dla auto-rejestracji nowego numeru (SPEC-auto-rejestracja).
   requestLoginCode: (tenantId: string, phone: string, salonId: string) =>
-    req<{ ok: boolean }>(`/api/client-auth/request-code`, {
+    req<{ ok: boolean; retryAfter?: number }>(`/api/client-auth/request-code`, {
       method: "POST",
       body: JSON.stringify({ tenantId, phone, salonId }),
     }),
@@ -101,6 +104,7 @@ export const api = {
   ) =>
     req<{ token: string; client: { name: string; phone: string } }>(`/api/client-auth/verify`, {
       method: "POST",
+      headers: naglowekKontekstu(),
       body: JSON.stringify({
         tenantId, phone, code, salonId,
         ...(name ?? {}),
@@ -191,7 +195,8 @@ export const api = {
     req<{ salons: SalonMatch[] }>(`/api/app/password/search?q=${encodeURIComponent(q)}&country=${encodeURIComponent(country)}`),
   // „Masz już u nas kartotekę?" — jeden SMS: lista firm z kartoteką + wejście.
   findRequest: (phone: string) =>
-    req<{ ok: boolean; retryAfter?: number }>(`/api/client-auth/find/request`, {
+    // `powod` + `message`: panel mówi wprost, czemu SMS nie wyjdzie, ale tylko gdy nie zależy to od kartotek.
+    req<{ ok: boolean; retryAfter?: number; powod?: string; message?: string }>(`/api/client-auth/find/request`, {
       method: "POST",
       body: JSON.stringify({ phone }),
     }),
@@ -200,6 +205,7 @@ export const api = {
   findEnter: (ticket: string, tenantId: string, salonId: string) =>
     req<{ token: string; client?: { name: string; phone: string } }>(`/api/client-auth/find/enter`, {
       method: "POST",
+      headers: naglowekKontekstu(),
       body: JSON.stringify({ ticket, tenantId, salonId }),
     }),
 

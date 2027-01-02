@@ -349,6 +349,8 @@ export interface EntryCapabilities {
   // 1.0.59: panel umie podać lokalizacje, których nazwa ZACZYNA SIĘ od wpisu
   // („vivimassage” → Żory i Pniówek). Bez tego aplikacja nie pyta o listę.
   passwordSearch?: boolean;
+  // Panel uznaje kod z jednego ekranu na drugim (po numerze ↔ logowanie salonu) — wtedy pokazujemy „Mam już kod".
+  sharedCodes?: boolean;
 }
 
 // Jedna pozycja listy „pasujące salony” — lokalizacje mogą być z różnych firm.

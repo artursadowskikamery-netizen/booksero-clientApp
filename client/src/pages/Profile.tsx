@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, User, LogOut, MapPin, Bell, Check, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../lib/api";
-import { isLoggedIn, clearToken, listSessions, sessionToken } from "../lib/auth";
+import { isLoggedIn, clearToken, endSession, getToken, listSessions, sessionToken } from "../lib/auth";
 import { getPushState, enablePush, disablePush, disablePushOnLogout, deviceSubscribed, type PushState } from "../lib/push";
 import { APP_VERSION, checkForUpdate, applyUpdate } from "../lib/version";
 import Consents from "../components/Consents";
@@ -79,8 +79,8 @@ export default function Profile() {
   // wyczyść sesję i na logowanie (bez martwej sesji z czerwonym błędem).
   useEffect(() => {
     if (meQ.error instanceof ApiError && (meQ.error.status === 401 || meQ.error.status === 404)) {
-      clearToken();
-      void disablePushOnLogout(); // urządzenie nie może dostawać pushy poprzedniego konta
+      // urządzenie bez żadnej sesji nie może dostawać pushy poprzedniego konta
+      if (!endSession(meQ.error.token)) void disablePushOnLogout();
       navigate(`/salon/${salonId}/login`);
     }
   }, [meQ.error, salonId, navigate]);
@@ -204,8 +204,7 @@ export default function Profile() {
             multiSalon={meQ.data.salons.length > 1}
             networkName={tenantQ.data?.name}
             onUnauthorized={() => {
-              clearToken();
-              void disablePushOnLogout();
+              if (!endSession(getToken())) void disablePushOnLogout();
               navigate(`/salon/${salonId}/login`);
             }}
           />

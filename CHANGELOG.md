@@ -9,6 +9,26 @@ Data w formacie RRRR-MM-DD.
 
 ---
 
+## [1.0.60] — 2027-01-02 — logowanie kodem SMS: mniej próśb o kod (PLAN 1860 panelu)
+
+- **Start pod „/” (ikonka, sklep):** trwająca sesja otwiera od razu ostatni salon. Dotąd zawsze był ekran startowy
+  z pytaniem o numer, więc zalogowana osoba dostawała drugi SMS. Na ekranie startowym jest też „Wróć do salonu”.
+- **Zablokowana pamięć przeglądarki:** logowanie działa do zamknięcia karty (`lib/pamiec.ts`), a przed wysłaniem kodu
+  ekran mówi, że dłużej nie będzie. Dotąd kod był przyjmowany i natychmiast zapominany. Taka sama uwaga w oknie
+  otwartym w Messengerze, Facebooku czy Instagramie (osobna pamięć).
+- **Odrzucony token jednej firmy** kończy tylko tę sesję (`endSession`), nie wszystkie.
+- **Przeładowanie w kroku kodu** wraca do pola na kod bez nowego SMS-a, przez 10 minut (`lib/krokKodu.ts`; zapisany
+  jest numer i czas, nigdy kod).
+- **Ekran salonu:** odliczanie przed kolejnym kodem, „Mam już kod z SMS-a” (gdy panel zgłosi `sharedCodes: true`),
+  numer przeniesiony z ekranu startowego, „Zmień numer”.
+- **Ekran po numerze:** tekst „Jeśli numer … jest w kartotece”, droga przez salon, a powód podany przez panel (za krótki
+  numer, kraj bez SMS-ów, za dużo próśb) pokazany wprost.
+- **Nagłówek `X-App-Kontekst`** przy logowaniu (ikonka / przeglądarka / okno w aplikacji / sklep, z pamięcią albo bez):
+  panel zapisuje go w logu udanego logowania. Bez danych osoby.
+- Działa też ze starszym panelem (bez `sharedCodes` i `powod`): wtedy odliczanie ma 60 sekund, a „Mam już kod” nie ma.
+
+---
+
 ## [1.0.59] — 2026-12-30 — niepełna nazwa salonu pokazuje listę pasujących lokalizacji
 
 - Ekran „Znajdź swój salon”: gdy wpis nie jest pełną nazwą (hasłem) ani

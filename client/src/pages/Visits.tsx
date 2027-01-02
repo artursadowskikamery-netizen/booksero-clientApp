@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, Clock, MapPin, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../lib/api";
-import { isLoggedIn, clearToken } from "../lib/auth";
+import { isLoggedIn, endSession } from "../lib/auth";
 import type { ClientAppointment } from "@shared/types";
 import { disablePushOnLogout } from "../lib/push";
 import { formatVisitDateTime } from "../lib/datetime";
@@ -36,8 +36,8 @@ export default function Visits() {
 
   useEffect(() => {
     if (q.error instanceof ApiError && q.error.status === 401) {
-      clearToken();
-      void disablePushOnLogout(); // urządzenie nie może dostawać pushy poprzedniego konta
+      // urządzenie bez żadnej sesji nie może dostawać pushy poprzedniego konta
+      if (!endSession(q.error.token)) void disablePushOnLogout();
       navigate(`/salon/${salonId}/login`);
     }
   }, [q.error, salonId, navigate]);

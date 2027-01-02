@@ -5,7 +5,7 @@ import { ChevronLeft, Gift, Star, Send, Ticket, Trash2, Check, Copy, Clock } fro
 import { useTranslation } from "react-i18next";
 import { useLocation as useLoc } from "wouter";
 import { api, ApiError } from "../lib/api";
-import { isLoggedIn, clearToken } from "../lib/auth";
+import { isLoggedIn, endSession } from "../lib/auth";
 import { disablePushOnLogout } from "../lib/push";
 import { promoDiscountLabel, promoDaysLabel } from "../lib/promo";
 import BottomNav from "../components/BottomNav";
@@ -40,8 +40,8 @@ export default function Rewards() {
 
   useEffect(() => {
     if (loyaltyQ.error instanceof ApiError && loyaltyQ.error.status === 401) {
-      clearToken();
-      void disablePushOnLogout(); // urządzenie nie może dostawać pushy poprzedniego konta
+      // urządzenie bez żadnej sesji nie może dostawać pushy poprzedniego konta
+      if (!endSession(loyaltyQ.error.token)) void disablePushOnLogout();
       navigate(`/salon/${salonId}/login`);
     }
   }, [loyaltyQ.error, salonId, navigate]);
